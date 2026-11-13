@@ -1,0 +1,14 @@
+# openpush configuration. Safe to commit: it holds no secrets.
+app_id: dev.openpush.openpush_example
+public_key: QQBflCumRX_GYbB0sVfgl2Py4y_AYzl7sQOattl-xow=
+
+# Where devices download from: your API (examples/download_api), authenticated.
+download_url: http://127.0.0.1:8081/mobile
+
+# Where the CLI writes (your machine or CI): a private S3-compatible bucket.
+upload:
+  type: s3
+  bucket: openpush
+  region: us-east-1
+  endpoint: http://127.0.0.1:9000
+  # credentials: OPENPUSH_S3_ACCESS_KEY_ID / OPENPUSH_S3_SECRET_ACCESS_KEY in the environment

@@ -1,0 +1,19 @@
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+pubspec.lock
+!packages/openpush/example/pubspec.lock
+*.iml
+.idea/
+.flutter-plugins-dependencies
+
+# openpush local data (releases, server storage, keys never live here)
+.openpush/
+
+# Android
+packages/*/android/local.properties
+packages/*/example/android/local.properties
+packages/*/example/android/.gradle/
+*.jks
+*.keystore

@@ -1,0 +1,12 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Patches are downloaded over the network; release builds do not get this by default. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application>
+        <!-- Runs before Application.onCreate() and installs the patched FlutterLoader. -->
+        <provider
+            android:name="dev.openpush.openpush.OpenpushInitProvider"
+            android:authorities="${applicationId}.openpush.init"
+            android:exported="false"
+            android:initOrder="1000" />
+    </application>
+</manifest>

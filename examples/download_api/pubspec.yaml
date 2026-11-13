@@ -1,0 +1,11 @@
+name: openpush_download_api_example
+description: Reference download API for openpush. Shows the two routes your existing backend needs.
+publish_to: none
+
+environment:
+  sdk: ^3.13.0
+
+dependencies:
+  openpush_cli:
+    path: ../../packages/openpush_cli
+  shelf: ^1.4.0
