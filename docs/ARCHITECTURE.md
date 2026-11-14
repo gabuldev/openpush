@@ -166,15 +166,16 @@ server with no auth.
 
 ```
 openpush init                 # creates openpush.yaml and the key pair
-openpush release [--channel]  # flutter build apk with the dart-defines; registers release + keeps base libapp.so per ABI
+openpush release [--aab]      # flutter build apk|appbundle with the dart-defines; registers release + keeps base libapp.so per ABI
 openpush patch   [--channel] [--rollout] # same build; checks engine matches the release; uploads; signs manifest
 openpush rollout <n> <pct>    # re-signs the manifest with a new rollout percentage
 openpush revoke  <n>          # re-signs the manifest as revoked
 openpush serve   [--dir]      # reference server over a directory
 ```
 
-Anything after the command's own options is forwarded to `flutter build apk`
-(`--flavor`, `--build-number`, `--obfuscate`, ...).
+`--flavor`, `-t`, `--dart-define` and `--dart-define-from-file` are
+forwarded to `flutter build`, as is anything after `--` (`--obfuscate`,
+`--build-number`, ...). A patch must use the same values as its release.
 
 `openpush.yaml` (committed):
 

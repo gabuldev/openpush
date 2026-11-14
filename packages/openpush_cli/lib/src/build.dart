@@ -12,11 +12,25 @@ void addBuildOptions(ArgParser parser) {
   parser
     ..addOption('channel', defaultsTo: 'stable', help: 'Channel this build will ask for patches on.')
     ..addOption('apk', help: 'APK to read instead of build/app/outputs/flutter-apk/app-release.apk.')
-    ..addFlag('build', defaultsTo: true, help: 'Run `flutter build`; --no-build only reads --apk.');
+    ..addFlag('build', defaultsTo: true, help: 'Run `flutter build`; --no-build only reads --apk.')
+    ..addOption('flavor', help: 'Android product flavor, as in `flutter build --flavor`.')
+    ..addOption('target', abbr: 't', help: 'Main entry point, as in `flutter build -t`.')
+    ..addMultiOption('dart-define', help: 'Passed to `flutter build`. Use the same values for release and patch.')
+    ..addOption('dart-define-from-file', help: 'Passed to `flutter build`.');
 }
 
+/// Arguments forwarded to `flutter build`: the options above plus anything after `--`.
+List<String> forwardedBuildArgs(ArgResults args) => [
+      if (args['flavor'] != null) ...['--flavor', args['flavor'] as String],
+      if (args['target'] != null) ...['-t', args['target'] as String],
+      for (final d in args['dart-define'] as List<String>) '--dart-define=$d',
+      if (args['dart-define-from-file'] != null) '--dart-define-from-file=${args['dart-define-from-file']}',
+      ...args.rest,
+    ];
+
 class BuildOutput {
-  const BuildOutput({required this.version, required this.libraries, required this.releaseId});
+  const BuildOutput({required this.version, required this.libraries, required this.releaseId, required this.output});
+  final File output;
   final FlutterVersion version;
   final ApkLibraries libraries;
   final String releaseId;
@@ -30,7 +44,8 @@ Future<BuildOutput> buildAndExtract({
   required FlutterVersion version,
   bool appBundle = false,
 }) async {
-  final (buildName, buildNumber) = _versionFrom(args.rest, await project.pubspecVersion());
+  final forwarded = forwardedBuildArgs(args);
+  final (buildName, buildNumber) = versionFrom(forwarded, await project.pubspecVersion());
   final releaseId = '$buildName+$buildNumber';
 
   if (args['build'] as bool) {
@@ -43,18 +58,20 @@ Future<BuildOutput> buildAndExtract({
         'OPENPUSH_ENGINE_REVISION': version.engineRevision,
         'OPENPUSH_CHANNEL': args['channel'] as String,
       },
-      extraArgs: args.rest,
+      extraArgs: forwarded,
     );
   }
+  final flavor = args['flavor'] as String?;
+  final outputs = p.join(project.root.path, 'build', 'app', 'outputs');
   final defaultOutput = appBundle
-      ? p.join(project.root.path, 'build', 'app', 'outputs', 'bundle', 'release', 'app-release.aab')
-      : p.join(project.root.path, 'build', 'app', 'outputs', 'flutter-apk', 'app-release.apk');
+      ? p.join(outputs, 'bundle', flavor == null ? 'release' : '${flavor}Release', 'app${flavor == null ? '' : '-$flavor'}-release.aab')
+      : p.join(outputs, 'flutter-apk', 'app${flavor == null ? '' : '-${flavor.toLowerCase()}'}-release.apk');
   final apk = File(args['apk'] as String? ?? defaultOutput);
-  return BuildOutput(version: version, libraries: await ApkLibraries.read(apk), releaseId: releaseId);
+  return BuildOutput(version: version, libraries: await ApkLibraries.read(apk), releaseId: releaseId, output: apk);
 }
 
 /// Honors `--build-name` / `--build-number` when forwarded to flutter.
-(String, String) _versionFrom(List<String> extraArgs, (String, String) fromPubspec) {
+(String, String) versionFrom(List<String> extraArgs, (String, String) fromPubspec) {
   String? pick(String flag) {
     for (var i = 0; i < extraArgs.length; i++) {
       if (extraArgs[i] == flag && i + 1 < extraArgs.length) return extraArgs[i + 1];

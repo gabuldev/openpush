@@ -25,7 +25,7 @@ class PatchCommand extends Command<int> {
   String get name => 'patch';
   @override
   String get description =>
-      'Build the current Dart code as a patch for the matching release and publish it. Extra arguments go to `flutter build apk`.';
+      'Build the current Dart code as a patch for the matching release and publish it. Use the same --flavor, -t and --dart-define as the release; anything after -- goes to `flutter build`.';
 
   @override
   Future<int> run() async {
@@ -36,7 +36,7 @@ class PatchCommand extends Command<int> {
 
     final flutter = FlutterSdk.fromEnvironment();
     final version = await flutter.version();
-    final (buildName, buildNumber) = await project.pubspecVersion();
+    final (buildName, buildNumber) = versionFrom(forwardedBuildArgs(argResults!), await project.pubspecVersion());
     final releaseId = '$buildName+$buildNumber';
 
     final validity = parseValidity(argResults!);

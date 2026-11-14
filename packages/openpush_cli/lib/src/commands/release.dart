@@ -19,7 +19,7 @@ class ReleaseCommand extends Command<int> {
   String get name => 'release';
   @override
   String get description =>
-      'Build the APK you will ship to the store and register it as a release. Extra arguments go to `flutter build apk`.';
+      'Build the APK (or --aab) you will ship and register it as a release. Supports --flavor, -t and --dart-define; anything after -- goes to `flutter build`.';
 
   @override
   Future<int> run() async {
@@ -63,9 +63,7 @@ class ReleaseCommand extends Command<int> {
       ..writeln('  abis: ${release.abis.join(', ')}')
       ..writeln('  base libraries saved under ${dir.path}')
       ..writeln('')
-      ..writeln(aab
-          ? 'upload build/app/outputs/bundle/release/app-release.aab to Google Play.'
-          : 'ship build/app/outputs/flutter-apk/app-release.apk.')
+      ..writeln('ship ${out.output.path}')
       ..writeln('note: `openpush patch` overwrites build outputs; ship this build before patching.');
     return 0;
   }
