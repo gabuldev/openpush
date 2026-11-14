@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:args/command_runner.dart';
 
+import 'src/commands/ci.dart';
 import 'src/commands/init.dart';
 import 'src/commands/patch.dart';
 import 'src/commands/release.dart';
@@ -17,7 +18,8 @@ Future<int> runOpenPush(List<String> args) async {
     ..addCommand(RolloutCommand())
     ..addCommand(RevokeCommand())
     ..addCommand(RefreshCommand())
-    ..addCommand(ServeCommand());
+    ..addCommand(ServeCommand())
+    ..addCommand(CiCommand());
   try {
     return await runner.run(args) ?? 0;
   } on UsageException catch (e) {

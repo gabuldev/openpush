@@ -84,7 +84,9 @@ $uploadSection
       ..writeln('  flutter pub add openpush')
       ..writeln('  call OpenPush.initialize() in main()')
       ..writeln('  openpush release        # build the store version')
-      ..writeln('  openpush patch          # after changing Dart code');
+      ..writeln('  openpush patch          # after changing Dart code')
+      ..writeln('')
+      ..writeln('CI: `openpush ci` writes GitHub Actions workflows; you only add the secrets.');
     return 0;
   }
 }

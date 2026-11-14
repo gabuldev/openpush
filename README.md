@@ -209,37 +209,43 @@ is already the patched code and rollbacks go to the wrong version.
 
 ## CI
 
-Store the private key as a secret (the content of `~/.openpush/keys/<app_id>.key`).
+Generate GitHub Actions workflows for your project:
 
-```yaml
-# .github/workflows/openpush-patch.yml
-name: openpush patch
-on: workflow_dispatch
-jobs:
-  patch:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with: { flutter-version: '3.47.9' }   # must match the release
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - run: dart pub global activate --source git https://github.com/gabuldev/openpush.git --git-path packages/openpush_cli
-      - run: openpush patch --rollout 10
-        env:
-          OPENPUSH_PRIVATE_KEY: ${{ secrets.OPENPUSH_PRIVATE_KEY }}
-          OPENPUSH_S3_ACCESS_KEY_ID: ${{ secrets.OPENPUSH_S3_ACCESS_KEY_ID }}
-          OPENPUSH_S3_SECRET_ACCESS_KEY: ${{ secrets.OPENPUSH_S3_SECRET_ACCESS_KEY }}
+```sh
+openpush ci                         # same build options as your releases:
+openpush ci --flavor prod -t lib/main_prod.dart --dart-define-from-file=env/prod.json
 ```
 
-`release` works the same way. Also schedule `openpush refresh` (weekly is
-fine) so manifests never expire; see
-[DOWNLOAD_API.md](docs/DOWNLOAD_API.md#manifest-expiry). AWS users can use
-OIDC: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_SESSION_TOKEN`
-are read too.
+It writes four workflows to `.github/workflows/`, already set to your
+Flutter version, app folder (monorepos work) and upload type:
 
-A safe rollout looks like: `openpush patch --rollout 10`, watch
-`openpush_patch_rolled_back` in your analytics, then `openpush rollout 1 100`.
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `openpush release` | manual | builds the store version (AAB or APK), registers it, keeps the build as an artifact |
+| `openpush patch` | manual, from the branch with the fix | builds, signs and uploads the next patch (`rollout` input) |
+| `openpush manage` | manual | `rollout` or `revoke` the current patch |
+| `openpush refresh` | weekly + manual | re-signs manifests so they never expire |
+
+Then create the secrets it prints. Nothing else to configure:
+
+| Secret | |
+|---|---|
+| `OPENPUSH_PRIVATE_KEY` | `gh secret set OPENPUSH_PRIVATE_KEY < ~/.openpush/keys/<app_id>.key` |
+| `OPENPUSH_S3_ACCESS_KEY_ID`, `OPENPUSH_S3_SECRET_ACCESS_KEY` | bucket write credentials (`OPENPUSH_TOKEN` for `upload.type: http`) |
+| `GIT_DEPS_TOKEN` | only while openpush (or another git dependency) is private: a token that can read it |
+| `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` | optional: sign store builds in CI (written as `android/key.properties`, the layout from the Flutter docs) |
+
+And, optionally, the repository **variable** `OPENPUSH_LIVE_RELEASES`
+(e.g. `1.4.0+40 1.5.0+41`): the releases the weekly refresh keeps signed.
+When empty, it refreshes the version in `pubspec.yaml`.
+
+A safe rollout: run **openpush patch** with `rollout: 10`, watch
+`openpush_patch_rolled_back` in your analytics, then **openpush manage** →
+`rollout` → `100`.
+
+Not on GitHub? The workflows are plain shell around the CLI; the same
+commands run anywhere with Flutter, Java 17 and the environment variables
+below.
 
 ## Analytics events
 
@@ -286,11 +292,14 @@ Delivery is at-least-once.
 | `openpush revoke <n>` | revoke a patch; devices running it go back to the shipped code |
 | `openpush refresh` | re-sign the current manifest with a fresh expiry |
 | `openpush serve` | local server for development (upload + download in one process) |
+| `openpush ci` | write GitHub Actions workflows for release, patch, manage and refresh |
 
 `release`, `patch`: `--flavor`, `-t/--target`, `--dart-define` (repeatable),
 `--dart-define-from-file`, `--channel` (default `stable`), `--apk <path>`,
 `--no-build`, and `-- <flutter build args>`.
 `patch`, `rollout`, `revoke`, `refresh`: `--validity <days>` (default 30).
+`rollout`, `revoke`, `refresh`: `--release <id>` (repeatable for `refresh`);
+`refresh --skip-missing` ignores releases without a manifest.
 
 ### Environment variables
 
