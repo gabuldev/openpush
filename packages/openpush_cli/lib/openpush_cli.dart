@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:args/command_runner.dart';
+import 'package:http/http.dart' as http;
 
 import 'src/commands/ci.dart';
 import 'src/commands/init.dart';
@@ -27,6 +28,12 @@ Future<int> runOpenPush(List<String> args) async {
     return 64;
   } on OpenPushError catch (e) {
     stderr.writeln('error: ${e.message}');
+    return 1;
+  } on http.ClientException catch (e) {
+    stderr.writeln('error: network request failed: ${e.message}${e.uri == null ? '' : ' (${e.uri})'}');
+    return 1;
+  } on SocketException catch (e) {
+    stderr.writeln('error: network request failed: ${e.message}');
     return 1;
   }
 }

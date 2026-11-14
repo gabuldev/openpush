@@ -134,7 +134,7 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: dart pub global activate openpush_cli && openpush refresh
         env:
           OPENPUSH_PRIVATE_KEY: ${{ secrets.OPENPUSH_PRIVATE_KEY }}
