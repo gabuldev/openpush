@@ -1,0 +1,7 @@
+**/.dart_tool
+**/build
+**/.openpush
+.git
+.claude
+packages/openpush
+examples

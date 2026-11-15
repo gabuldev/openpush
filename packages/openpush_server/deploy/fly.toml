@@ -1,0 +1,27 @@
+# Fly.io. From the repository root:
+#   fly launch --no-deploy -c packages/openpush_server/deploy/fly.toml --copy-config --name <your-app>
+#   fly volumes create openpush_data --size 1 -c packages/openpush_server/deploy/fly.toml
+#   fly secrets set OPENPUSH_UPLOAD_TOKEN=$(openssl rand -hex 32) OPENPUSH_API_KEYS=<key> -c packages/openpush_server/deploy/fly.toml
+#   fly deploy -c packages/openpush_server/deploy/fly.toml --dockerfile packages/openpush_server/Dockerfile
+app = "openpush-server"
+primary_region = "gru"
+
+[env]
+  OPENPUSH_DOWNLOAD_AUTH = "api-key"
+
+[[mounts]]
+  source = "openpush_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/healthz"
+    interval = "30s"
+    timeout = "5s"

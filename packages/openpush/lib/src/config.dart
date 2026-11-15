@@ -6,6 +6,7 @@
 class OpenPushConfig {
   const OpenPushConfig({
     this.downloadUrl = '',
+    this.apiKey = '',
     required this.publicKey,
     required this.engineRevision,
     this.channel = 'stable',
@@ -21,12 +22,23 @@ class OpenPushConfig {
     this.confirmBootAutomatically = true,
     this.healthyAfter = const Duration(seconds: 5),
   })  : downloadUrl = const String.fromEnvironment('OPENPUSH_DOWNLOAD_URL'),
+        apiKey = const String.fromEnvironment('OPENPUSH_API_KEY'),
         publicKey = const String.fromEnvironment('OPENPUSH_PUBLIC_KEY'),
         engineRevision = const String.fromEnvironment('OPENPUSH_ENGINE_REVISION');
 
   /// Base URL of the download API, used by the default [HttpPatchSource].
   /// Not needed when you pass your own `PatchSource` to `OpenPush.initialize`.
   final String downloadUrl;
+
+  /// Sent as `X-OpenPush-Api-Key` by the default [HttpPatchSource], for an
+  /// openpush server running with `OPENPUSH_DOWNLOAD_AUTH=api-key`. Pass it
+  /// with `--dart-define=OPENPUSH_API_KEY=...` on both release and patch
+  /// builds. It is not a secret (anyone can read it from the APK); it only
+  /// keeps the download endpoint from being fully public.
+  final String apiKey;
+
+  /// Headers for the default source and the event reporter.
+  Map<String, String> get defaultHeaders => apiKey.isEmpty ? const {} : {'x-openpush-api-key': apiKey};
 
   /// Base64url Ed25519 public key of this app. Manifests must be signed by
   /// the matching private key.

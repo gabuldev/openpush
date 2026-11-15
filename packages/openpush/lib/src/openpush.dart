@@ -74,7 +74,10 @@ class OpenPush {
     @visibleForTesting OpenPushNative native = const OpenPushNative(),
   }) async {
     if (_instance != null) return _instance!;
-    final resolved = source ?? (config.downloadUrl.isEmpty ? null : HttpPatchSource(config.downloadUrl));
+    final resolved = source ??
+        (config.downloadUrl.isEmpty
+            ? null
+            : HttpPatchSource(config.downloadUrl, headers: config.apiKey.isEmpty ? null : () => config.defaultHeaders));
     final plugin = OpenPush._(config, resolved, native, onEvent);
     _instance = plugin;
     await plugin._start();

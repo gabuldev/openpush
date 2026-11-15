@@ -1,0 +1,18 @@
+# openpush-server with a local volume. From the repository root:
+#   cp packages/openpush_server/deploy/.env.example packages/openpush_server/deploy/.env   # then edit it
+#   docker compose -f packages/openpush_server/deploy/docker-compose.yml up -d --build
+services:
+  openpush:
+    build:
+      context: ../../..
+      dockerfile: packages/openpush_server/Dockerfile
+    image: openpush-server
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - openpush-data:/data
+
+volumes:
+  openpush-data:

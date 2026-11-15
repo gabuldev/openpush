@@ -11,7 +11,7 @@ class InitCommand extends Command<int> {
   InitCommand() {
     argParser
       ..addOption('server',
-          help: 'Use one `openpush serve` URL for both upload and download (local development).',
+          help: 'openpush-server (or `openpush serve`) URL, used for both upload and download.',
           defaultsTo: 'http://127.0.0.1:8080')
       ..addOption('s3-bucket', help: 'Upload to this S3-compatible bucket instead of an openpush server.')
       ..addOption('s3-endpoint', help: 'S3-compatible endpoint (R2, MinIO, GCS...). Omit for AWS S3.')

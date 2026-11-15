@@ -89,7 +89,17 @@ dependencies:
 
 ### 3. Create the config and signing key
 
-Inside your Flutter project:
+First pick where patches live. The app and the protocol are the same in all
+three, so you can switch later (only `download_url` is baked into builds):
+
+| Option | You need | CI uploads to | Devices download from |
+|---|---|---|---|
+| **Your bucket + your API** (below) | an S3-compatible bucket, two routes in your backend | the bucket | your API, with your auth |
+| **[openpush-server](packages/openpush_server)** | one container (Docker, Fly.io, Railway...) | the server | the server: open, API key, or your app's JWT |
+| **`openpush serve`** | nothing | local process | local process (development only) |
+
+With openpush-server, `openpush init --server https://openpush.example.com`
+and skip step 5. Otherwise, inside your Flutter project:
 
 ```sh
 openpush init \
@@ -150,7 +160,7 @@ manifest through Gradle's manifest merge. You do not touch `MainActivity` or
 
 ### 5. Add the download routes to your API
 
-Two `GET` routes: one returns the manifest from the bucket, the other
+(Skip this with [openpush-server](packages/openpush_server).) Two `GET` routes: one returns the manifest from the bucket, the other
 redirects to a presigned URL. Your auth, your infra. The full contract, a
 Node/Express example and a runnable Dart example are in
 **[docs/DOWNLOAD_API.md](docs/DOWNLOAD_API.md)**.
@@ -259,6 +269,9 @@ below.
 | `openpush_check_failed` | check or download failed | `openpush_error` |
 
 Every event also has `openpush_release_id` and `openpush_install_id`.
+With openpush-server, `onEvent: HttpEventReporter.fromConfig().call` sends
+them to the server, which logs them and can forward them to PostHog with the
+key kept server side.
 Rollbacks done natively before Dart starts are delivered on the next start.
 Delivery is at-least-once.
 
@@ -307,7 +320,8 @@ Delivery is at-least-once.
 |---|---|---|
 | `OPENPUSH_PRIVATE_KEY` | CLI | signing key (instead of `~/.openpush/keys`) |
 | `OPENPUSH_S3_ACCESS_KEY_ID`, `OPENPUSH_S3_SECRET_ACCESS_KEY`, `OPENPUSH_S3_SESSION_TOKEN` | CLI | S3 credentials (`AWS_*` also accepted) |
-| `OPENPUSH_TOKEN` | CLI, `serve` | bearer token for `upload.type: http` |
+| `OPENPUSH_TOKEN` | CLI, `serve` | bearer token for `upload.type: http` (openpush-server's `OPENPUSH_UPLOAD_TOKEN`) |
+| `OPENPUSH_API_KEY` | plugin, as `--dart-define` | key the default source sends to openpush-server in `api-key` mode |
 | `OPENPUSH_FLUTTER` | CLI | `flutter` executable to use |
 
 ### Plugin API
@@ -321,6 +335,7 @@ Delivery is at-least-once.
 | `OpenPush.instance.runningPatch` | patch running now, or null for the shipped code |
 | `OpenPush.instance.rollback()` | drop the patch; next start runs the shipped code |
 | `OpenPush.instance.markBootSuccessful()` | confirm health yourself (with `confirmBootAutomatically: false`) |
+| `HttpEventReporter.fromConfig()` | `onEvent` that posts events to openpush-server (logs / PostHog) |
 
 ### One app id per config
 
@@ -370,6 +385,7 @@ and supports iOS. openpush uses the stock Flutter engine through a supported
 | `packages/openpush_cli` | `openpush` CLI |
 | `packages/openpush_protocol` | manifest, signature and path definitions shared by all parts |
 | `packages/openpush/example` | demo app used to test patches |
+| `packages/openpush_server` | self-hosted server: uploads from CI, downloads with api-key/JWT auth, events to PostHog |
 | `examples/download_api` | reference download API: auth + private bucket + presigned redirects |
 | `docs/` | [architecture](docs/ARCHITECTURE.md), [download API contract](docs/DOWNLOAD_API.md) |
 

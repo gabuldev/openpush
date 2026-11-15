@@ -1,0 +1,23 @@
+name: openpush_server
+description: Self-hosted openpush server. Receives uploads from CI and serves signed patches to devices, with pluggable download auth and event forwarding.
+version: 0.0.1
+publish_to: none
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  crypto: ^3.0.8
+  dart_jsonwebtoken: ^3.4.1
+  http: ^1.6.0
+  openpush_cli:
+    path: ../openpush_cli
+  openpush_protocol:
+    path: ../openpush_protocol
+  path: ^1.9.1
+  shelf: ^1.4.3
+
+dev_dependencies:
+  lints: ^6.0.0
+  pointycastle: any
+  test: ^1.25.6

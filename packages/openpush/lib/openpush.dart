@@ -10,6 +10,7 @@
 library;
 
 export 'src/config.dart';
+export 'src/event_reporter.dart';
 export 'src/events.dart';
 export 'src/openpush.dart';
 export 'src/source.dart';
