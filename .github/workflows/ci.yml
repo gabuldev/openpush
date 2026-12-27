@@ -1,0 +1,67 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed packages examples
+      - name: openpush_protocol
+        working-directory: packages/openpush_protocol
+        run: dart analyze --fatal-infos && dart test
+      - name: openpush_cli
+        working-directory: packages/openpush_cli
+        run: dart analyze --fatal-infos && dart test
+      - name: openpush (plugin)
+        working-directory: packages/openpush
+        run: flutter analyze && flutter test
+      - name: openpush example
+        working-directory: packages/openpush/example
+        run: flutter analyze
+      - name: openpush_server
+        working-directory: packages/openpush_server
+        run: dart pub get && dart analyze --fatal-infos && dart test
+      - name: download_api example
+        working-directory: examples/download_api
+        run: dart pub get && dart analyze --fatal-infos
+      - name: pub.dev dry-run
+        run: |
+          for d in openpush_protocol openpush_cli openpush; do
+            (cd packages/$d && flutter pub publish --dry-run) || exit 1
+          done
+
+  server-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: packages/openpush_server/Dockerfile
+          push: false
+          tags: openpush-server:ci
+          load: true
+      - name: Smoke test
+        run: |
+          docker run -d --name op -p 8080:8080 -e OPENPUSH_UPLOAD_TOKEN=ci-0123456789abcdef openpush-server:ci
+          for i in $(seq 1 20); do curl -fsS localhost:8080/readyz && exit 0; sleep 1; done
+          docker logs op; exit 1
