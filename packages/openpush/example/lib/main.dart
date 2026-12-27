@@ -1,3 +1,7 @@
+// Flutter 3.50 moves Material to package:material_ui; keep material.dart so the
+// example still builds on the oldest Flutter openpush supports.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart';
 import 'package:openpush/openpush.dart';
 
