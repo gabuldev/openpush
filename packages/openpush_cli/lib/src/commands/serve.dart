@@ -20,8 +20,10 @@ class ServeCommand extends Command<int> {
       ..addOption('port', defaultsTo: '8080')
       ..addOption('host', defaultsTo: '0.0.0.0')
       ..addOption('token', help: 'Bearer token required for PUT. Defaults to \$OPENPUSH_TOKEN; empty disables auth.')
-      ..addOption('read-token',
-          help: 'Bearer token required for GET, to try authenticated downloads. Defaults to \$OPENPUSH_READ_TOKEN.');
+      ..addOption(
+        'read-token',
+        help: 'Bearer token required for GET, to try authenticated downloads. Defaults to \$OPENPUSH_READ_TOKEN.',
+      );
   }
 
   @override
@@ -37,12 +39,18 @@ class ServeCommand extends Command<int> {
     final readToken = argResults!['read-token'] as String? ?? Platform.environment['OPENPUSH_READ_TOKEN'];
     final port = int.parse(argResults!['port'] as String);
 
-    final handler = const Pipeline().addMiddleware(logRequests()).addHandler(fileHandler(dir, token: token, readToken: readToken));
+    final handler = const Pipeline()
+        .addMiddleware(logRequests())
+        .addHandler(fileHandler(dir, token: token, readToken: readToken));
     final server = await shelf_io.serve(handler, argResults!['host'] as String, port);
     stdout
       ..writeln('openpush server on http://${server.address.host}:${server.port}')
       ..writeln('storing files under ${dir.path}')
-      ..writeln(token == null || token.isEmpty ? 'writes are open (set OPENPUSH_TOKEN to protect them)' : 'writes require the bearer token')
+      ..writeln(
+        token == null || token.isEmpty
+            ? 'writes are open (set OPENPUSH_TOKEN to protect them)'
+            : 'writes require the bearer token',
+      )
       ..writeln(readToken == null || readToken.isEmpty ? 'reads are open' : 'reads require the read bearer token');
     await ProcessSignal.sigint.watch().first;
     await server.close();
@@ -64,11 +72,15 @@ Handler fileHandler(Directory dir, {String? token, String? readToken}) {
         if (!file.existsSync()) return Response.notFound('not found');
         final isManifest = relative.endsWith('/manifest');
         final isArtifact = relative.endsWith('.gz');
-        return Response.ok(file.openRead(), headers: {
-          'content-type': isManifest || relative.endsWith('.json') ? 'application/json' : 'application/octet-stream',
-          'content-length': '${file.lengthSync()}',
-          'cache-control': isManifest ? CachePolicy.manifest : (isArtifact ? CachePolicy.artifact : CachePolicy.metadata),
-        });
+        return Response.ok(
+          file.openRead(),
+          headers: {
+            'content-type': isManifest || relative.endsWith('.json') ? 'application/json' : 'application/octet-stream',
+            'content-length': '${file.lengthSync()}',
+            'cache-control':
+                isManifest ? CachePolicy.manifest : (isArtifact ? CachePolicy.artifact : CachePolicy.metadata),
+          },
+        );
       case 'PUT':
         if (token != null && token.isNotEmpty && request.headers['authorization'] != 'Bearer $token') {
           return Response.forbidden('bad token');

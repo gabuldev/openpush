@@ -1,17 +1,17 @@
 name: openpush_protocol
 description: Manifest, signature and rollout definitions shared by the openpush plugin, CLI and servers.
-version: 0.0.1
-publish_to: none # until published together with the plugin
-# repository: https://github.com/my_org/my_repo
+version: 0.1.0
+repository: https://github.com/gabuldev/openpush/tree/main/packages/openpush_protocol
+issue_tracker: https://github.com/gabuldev/openpush/issues
+topics: [code-push, ota, flutter, android, signing]
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.7.0
+resolution: workspace
 
-# Add regular dependencies here.
 dependencies:
   crypto: ^3.0.8
   cryptography: ^2.9.0
-  # path: ^1.9.0
 
 dev_dependencies:
   lints: ^6.0.0

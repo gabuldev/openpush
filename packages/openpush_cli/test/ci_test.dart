@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:openpush_cli/openpush_cli.dart';
+import 'package:openpush_cli/src/version.dart';
 import 'package:path/path.dart' as p;
 import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
@@ -39,6 +40,7 @@ upload:
     }
     final patch = File(p.join(dir, 'openpush-patch.yml')).readAsStringSync();
     expect(patch, contains('openpush patch --rollout "\$ROLLOUT" --channel "\$CHANNEL" --flavor prod'));
+    expect(patch, contains('dart pub global activate openpush_cli $openpushCliVersion'));
     expect(await runOpenPush(['ci', '--flutter-version', '3.47.9']), 1, reason: 'refuses to overwrite without --force');
   });
 }

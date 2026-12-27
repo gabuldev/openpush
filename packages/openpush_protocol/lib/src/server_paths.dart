@@ -4,8 +4,7 @@
 class ServerPaths {
   const ServerPaths._();
 
-  static String release(String appId, String releaseId) =>
-      '/v1/apps/$appId/releases/${Uri.encodeComponent(releaseId)}';
+  static String release(String appId, String releaseId) => '/v1/apps/$appId/releases/${Uri.encodeComponent(releaseId)}';
 
   /// The release record itself. A file inside the release directory, since
   /// patches and channels live under [release] too.

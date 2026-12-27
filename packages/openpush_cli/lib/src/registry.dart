@@ -12,11 +12,11 @@ class Registry {
   final Storage storage;
 
   Future<void> putRelease(ReleaseRecord release) => storage.put(
-        ServerPaths.releaseRecord(release.appId, release.releaseId),
-        _json(release.toJson()),
-        contentType: 'application/json',
-        cacheControl: CachePolicy.metadata,
-      );
+    ServerPaths.releaseRecord(release.appId, release.releaseId),
+    _json(release.toJson()),
+    contentType: 'application/json',
+    cacheControl: CachePolicy.metadata,
+  );
 
   Future<ReleaseRecord?> getRelease(String appId, String releaseId) async {
     final bytes = await storage.get(ServerPaths.releaseRecord(appId, releaseId));
@@ -24,18 +24,18 @@ class Registry {
   }
 
   Future<void> putArtifact(String appId, String releaseId, int patchNumber, String abi, Uint8List gz) => storage.put(
-        ServerPaths.artifact(appId, releaseId, patchNumber, abi),
-        gz,
-        contentType: 'application/gzip',
-        cacheControl: CachePolicy.artifact,
-      );
+    ServerPaths.artifact(appId, releaseId, patchNumber, abi),
+    gz,
+    contentType: 'application/gzip',
+    cacheControl: CachePolicy.artifact,
+  );
 
   Future<void> putManifest(String appId, String releaseId, String channel, SignedEnvelope envelope) => storage.put(
-        ServerPaths.manifest(appId, releaseId, channel),
-        _json(envelope.toJson()),
-        contentType: 'application/json',
-        cacheControl: CachePolicy.manifest,
-      );
+    ServerPaths.manifest(appId, releaseId, channel),
+    _json(envelope.toJson()),
+    contentType: 'application/json',
+    cacheControl: CachePolicy.manifest,
+  );
 
   Future<SignedEnvelope?> getManifest(String appId, String releaseId, String channel) async {
     final bytes = await storage.get(ServerPaths.manifest(appId, releaseId, channel));

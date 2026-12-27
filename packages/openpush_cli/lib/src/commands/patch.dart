@@ -42,7 +42,8 @@ class PatchCommand extends Command<int> {
     final validity = parseValidity(argResults!);
     final client = project.openRegistry();
     try {
-      final release = await client.getRelease(project.appId, releaseId) ??
+      final release =
+          await client.getRelease(project.appId, releaseId) ??
           (throw OpenPushError('no release $releaseId registered for ${project.appId}; run `openpush release` first'));
       if (release.engineRevision != version.engineRevision) {
         throw OpenPushError(
@@ -66,8 +67,10 @@ class PatchCommand extends Command<int> {
         stdout.writeln('uploading $abi: ${(compressed.length / 1024 / 1024).toStringAsFixed(1)} MB');
         await client.putArtifact(project.appId, releaseId, patchNumber, abi, compressed);
         artifacts[abi] = PatchArtifact(
-          url: p.url.relative(ServerPaths.artifact(project.appId, releaseId, patchNumber, abi),
-              from: p.url.dirname(ServerPaths.manifest(project.appId, releaseId, channel))),
+          url: p.url.relative(
+            ServerPaths.artifact(project.appId, releaseId, patchNumber, abi),
+            from: p.url.dirname(ServerPaths.manifest(project.appId, releaseId, channel)),
+          ),
           sha256: sha256.convert(compressed).toString(),
           size: compressed.length,
         );
@@ -97,7 +100,9 @@ class PatchCommand extends Command<int> {
         ..writeln('')
         ..writeln('patch $patchNumber published on $channel for $releaseId at $rollout% rollout')
         ..writeln('devices pick it up on their next check and boot it on the following cold start.')
-        ..writeln('manifest valid until ${manifest.expiresAt.toIso8601String()}; run `openpush refresh` before then (e.g. from a CI cron).');
+        ..writeln(
+          'manifest valid until ${manifest.expiresAt.toIso8601String()}; run `openpush refresh` before then (e.g. from a CI cron).',
+        );
       return 0;
     } finally {
       client.close();

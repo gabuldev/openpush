@@ -11,14 +11,26 @@ void main() {
 
   test('flavor, target, defines and trailing args reach flutter build', () {
     final args = parse([
-      '--flavor', 'prod', '-t', 'lib/main_prod.dart',
-      '--dart-define=API=https://x', '--dart-define', 'ENV=prod',
-      '--', '--obfuscate', '--split-debug-info=build/symbols',
+      '--flavor',
+      'prod',
+      '-t',
+      'lib/main_prod.dart',
+      '--dart-define=API=https://x',
+      '--dart-define',
+      'ENV=prod',
+      '--',
+      '--obfuscate',
+      '--split-debug-info=build/symbols',
     ]);
     expect(forwardedBuildArgs(args), [
-      '--flavor', 'prod', '-t', 'lib/main_prod.dart',
-      '--dart-define=API=https://x', '--dart-define=ENV=prod',
-      '--obfuscate', '--split-debug-info=build/symbols',
+      '--flavor',
+      'prod',
+      '-t',
+      'lib/main_prod.dart',
+      '--dart-define=API=https://x',
+      '--dart-define=ENV=prod',
+      '--obfuscate',
+      '--split-debug-info=build/symbols',
     ]);
   });
 

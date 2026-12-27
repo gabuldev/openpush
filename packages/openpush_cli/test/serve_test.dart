@@ -16,7 +16,10 @@ void main() {
 
   test('put then get round-trips under /v1', () async {
     final handler = fileHandler(dir);
-    expect((await handler(req('PUT', 'v1/apps/a/releases/1/channels/stable/manifest', body: '{"x":1}'))).statusCode, 201);
+    expect(
+      (await handler(req('PUT', 'v1/apps/a/releases/1/channels/stable/manifest', body: '{"x":1}'))).statusCode,
+      201,
+    );
     final got = await handler(req('GET', 'v1/apps/a/releases/1/channels/stable/manifest'));
     expect(got.statusCode, 200);
     expect(jsonDecode(await got.readAsString()), {'x': 1});
@@ -26,8 +29,14 @@ void main() {
   test('binary body streamed as Uint8List chunks is stored intact', () async {
     final handler = fileHandler(dir);
     final bytes = List<int>.generate(70000, (i) => i % 256);
-    final request = Request('PUT', Uri.parse('http://x/v1/a/patches/1/arm64-v8a/libapp.so.gz'),
-        body: Stream.fromIterable([Uint8List.fromList(bytes.sublist(0, 30000)), Uint8List.fromList(bytes.sublist(30000))]));
+    final request = Request(
+      'PUT',
+      Uri.parse('http://x/v1/a/patches/1/arm64-v8a/libapp.so.gz'),
+      body: Stream.fromIterable([
+        Uint8List.fromList(bytes.sublist(0, 30000)),
+        Uint8List.fromList(bytes.sublist(30000)),
+      ]),
+    );
     expect((await handler(request)).statusCode, 201);
     final got = await handler(req('GET', 'v1/a/patches/1/arm64-v8a/libapp.so.gz'));
     expect(await got.read().expand((c) => c).toList(), bytes);

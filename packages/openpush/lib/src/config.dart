@@ -21,10 +21,10 @@ class OpenPushConfig {
     this.checkOnStart = true,
     this.confirmBootAutomatically = true,
     this.healthyAfter = const Duration(seconds: 5),
-  })  : downloadUrl = const String.fromEnvironment('OPENPUSH_DOWNLOAD_URL'),
-        apiKey = const String.fromEnvironment('OPENPUSH_API_KEY'),
-        publicKey = const String.fromEnvironment('OPENPUSH_PUBLIC_KEY'),
-        engineRevision = const String.fromEnvironment('OPENPUSH_ENGINE_REVISION');
+  }) : downloadUrl = const String.fromEnvironment('OPENPUSH_DOWNLOAD_URL'),
+       apiKey = const String.fromEnvironment('OPENPUSH_API_KEY'),
+       publicKey = const String.fromEnvironment('OPENPUSH_PUBLIC_KEY'),
+       engineRevision = const String.fromEnvironment('OPENPUSH_ENGINE_REVISION');
 
   /// Base URL of the download API, used by the default [HttpPatchSource].
   /// Not needed when you pass your own `PatchSource` to `OpenPush.initialize`.

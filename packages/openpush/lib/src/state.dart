@@ -7,10 +7,8 @@ class PatchInfo {
   final int patchNumber;
   final String releaseId;
 
-  factory PatchInfo.fromJson(Map<String, Object?> json) => PatchInfo(
-        patchNumber: json['patch_number'] as int,
-        releaseId: json['release_id'] as String,
-      );
+  factory PatchInfo.fromJson(Map<String, Object?> json) =>
+      PatchInfo(patchNumber: json['patch_number'] as int, releaseId: json['release_id'] as String);
 
   @override
   String toString() => 'patch $patchNumber ($releaseId)';
@@ -35,13 +33,13 @@ class PatchEvent {
   final DateTime at;
 
   factory PatchEvent.fromJson(Map<String, Object?> json) => PatchEvent(
-        type: json['type'] as String,
-        patchNumber: json['patch_number'] as int,
-        detail: (json['detail'] as String?) ?? '',
-        at: DateTime.fromMillisecondsSinceEpoch(json['at'] as int),
-        seq: (json['seq'] as int?) ?? 0,
-        releaseId: (json['release_id'] as String?) ?? '',
-      );
+    type: json['type'] as String,
+    patchNumber: json['patch_number'] as int,
+    detail: (json['detail'] as String?) ?? '',
+    at: DateTime.fromMillisecondsSinceEpoch(json['at'] as int),
+    seq: (json['seq'] as int?) ?? 0,
+    releaseId: (json['release_id'] as String?) ?? '',
+  );
 }
 
 /// Mirror of `<filesDir>/openpush/state.json`.
@@ -99,15 +97,10 @@ class PatchState {
       booting: patch('booting'),
       bootAttempts: (json['boot_attempts'] as int?) ?? 0,
       bootFailures: (json['boot_failures'] as int?) ?? 0,
-      events: ((json['events'] as List?) ?? const [])
-          .cast<Map<String, Object?>>()
-          .map(PatchEvent.fromJson)
-          .toList(),
+      events: ((json['events'] as List?) ?? const []).cast<Map<String, Object?>>().map(PatchEvent.fromJson).toList(),
       reportedSeq: (json['reported_seq'] as int?) ?? 0,
-      badPatches: ((json['bad_patches'] as List?) ?? const [])
-          .cast<Map<String, Object?>>()
-          .map(PatchInfo.fromJson)
-          .toList(),
+      badPatches:
+          ((json['bad_patches'] as List?) ?? const []).cast<Map<String, Object?>>().map(PatchInfo.fromJson).toList(),
     );
   }
 }

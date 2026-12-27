@@ -21,3 +21,9 @@ dev_dependencies:
   lints: ^6.0.0
   pointycastle: any
   test: ^1.25.6
+
+# Not published. openpush_cli depends on the hosted openpush_protocol; resolve
+# both from this repository instead.
+dependency_overrides:
+  openpush_protocol:
+    path: ../openpush_protocol

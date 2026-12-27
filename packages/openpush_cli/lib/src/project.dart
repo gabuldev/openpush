@@ -34,7 +34,8 @@ class Project {
 
   Storage _openStorage() {
     String need(String key) =>
-        (upload[key] as String?) ?? (throw OpenPushError('openpush.yaml `upload.$key` is required for type ${upload['type']}'));
+        (upload[key] as String?) ??
+        (throw OpenPushError('openpush.yaml `upload.$key` is required for type ${upload['type']}'));
     switch (upload['type']) {
       case 'http':
         return HttpStorage(need('url'));
@@ -65,15 +66,15 @@ class Project {
       throw const OpenPushError('openpush.yaml not found; run `openpush init` in your Flutter project');
     }
     final yaml = loadYaml(await file.readAsString()) as YamlMap;
-    String need(String key) =>
-        (yaml[key] as String?) ?? (throw OpenPushError('openpush.yaml is missing `$key`'));
+    String need(String key) => (yaml[key] as String?) ?? (throw OpenPushError('openpush.yaml is missing `$key`'));
 
     // `server:` is the single-URL shorthand: openpush serve for both directions.
     final legacy = yaml['server'] as String?;
     final uploadYaml = yaml['upload'] as YamlMap?;
-    final upload = uploadYaml != null
-        ? {for (final e in uploadYaml.entries) e.key as String: e.value?.toString()}
-        : legacy != null
+    final upload =
+        uploadYaml != null
+            ? {for (final e in uploadYaml.entries) e.key as String: e.value?.toString()}
+            : legacy != null
             ? <String, Object?>{'type': 'http', 'url': legacy}
             : throw const OpenPushError('openpush.yaml needs an `upload:` section');
     return Project(

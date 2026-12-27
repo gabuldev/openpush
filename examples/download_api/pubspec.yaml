@@ -9,3 +9,11 @@ dependencies:
   openpush_cli:
     path: ../../packages/openpush_cli
   shelf: ^1.4.0
+
+# Not published. openpush_cli depends on the hosted openpush_protocol; resolve
+# both from this repository instead.
+dependency_overrides:
+  openpush_cli:
+    path: ../../packages/openpush_cli
+  openpush_protocol:
+    path: ../../packages/openpush_protocol

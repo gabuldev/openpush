@@ -4,10 +4,10 @@ import 'package:openpush_protocol/openpush_protocol.dart';
 import 'errors.dart';
 
 void addValidityOption(ArgParser parser) => parser.addOption(
-      'validity',
-      defaultsTo: '${PatchManifest.defaultValidity.inDays}',
-      help: 'Days the signed manifest stays valid on devices. Re-sign with `openpush refresh`.',
-    );
+  'validity',
+  defaultsTo: '${PatchManifest.defaultValidity.inDays}',
+  help: 'Days the signed manifest stays valid on devices. Re-sign with `openpush refresh`.',
+);
 
 Duration parseValidity(ArgResults args) {
   final days = int.tryParse(args['validity'] as String);

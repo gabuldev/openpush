@@ -1,23 +1,23 @@
 name: openpush_cli
 description: CLI for openpush, open source code push for Flutter. Builds releases and patches, signs manifests, serves them.
-version: 0.0.1
-publish_to: none # until openpush_protocol is on pub.dev
-# repository: https://github.com/my_org/my_repo
+version: 0.1.0
+repository: https://github.com/gabuldev/openpush/tree/main/packages/openpush_cli
+issue_tracker: https://github.com/gabuldev/openpush/issues
+topics: [code-push, ota, flutter, android, cli]
 
 executables:
   openpush: openpush
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.7.0
+resolution: workspace
 
-# Add regular dependencies here.
 dependencies:
   archive: ^4.6.0
   args: ^2.7.0
   crypto: ^3.0.8
   http: ^1.6.0
-  openpush_protocol:
-    path: ../openpush_protocol
+  openpush_protocol: ^0.1.0
   path: ^1.9.1
   shelf: ^1.4.3
   yaml: ^3.1.4

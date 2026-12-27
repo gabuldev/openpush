@@ -32,8 +32,12 @@ Future<void> main() async {
   final token = env['API_TOKEN'] ?? 'demo-user-token';
   final port = int.parse(env['PORT'] ?? '8081');
 
-  final manifestRoute = RegExp(r'^mobile/(v1/apps/[^/]+/releases/[^/]+/channels/[^/]+/manifest)$');
-  final artifactRoute = RegExp(r'^mobile/(v1/apps/[^/]+/releases/[^/]+/patches/\d+/[a-z0-9_-]+/libapp\.so\.gz)$');
+  final manifestRoute = RegExp(
+    r'^mobile/(v1/apps/[^/]+/releases/[^/]+/channels/[^/]+/manifest)$',
+  );
+  final artifactRoute = RegExp(
+    r'^mobile/(v1/apps/[^/]+/releases/[^/]+/patches/\d+/[a-z0-9_-]+/libapp\.so\.gz)$',
+  );
 
   Future<Response> handler(Request request) async {
     // 1. Your authentication. Anything works: sessions, JWT, API keys...
@@ -42,7 +46,9 @@ Future<void> main() async {
     }
     // 2. Optional: your own targeting, using the device headers.
     final installId = request.headers['x-openpush-install-id'];
-    stdout.writeln('${request.method} /${request.url.path} install=$installId patch=${request.headers['x-openpush-current-patch']}');
+    stdout.writeln(
+      '${request.method} /${request.url.path} install=$installId patch=${request.headers['x-openpush-current-patch']}',
+    );
 
     final path = request.url.path;
     final manifest = manifestRoute.firstMatch(path);
@@ -50,15 +56,34 @@ Future<void> main() async {
       final bytes = await s3.get('/${manifest.group(1)}');
       if (bytes == null) return Response.notFound('no patch');
       // Pass the signed envelope through unchanged: devices verify the signature.
-      return Response.ok(bytes, headers: {'content-type': 'application/json', 'cache-control': 'private, max-age=60'});
+      return Response.ok(
+        bytes,
+        headers: {
+          'content-type': 'application/json',
+          'cache-control': 'private, max-age=60',
+        },
+      );
     }
     final artifact = artifactRoute.firstMatch(path);
     if (artifact != null) {
-      return Response.found(s3.presignGet('/${artifact.group(1)}', expires: const Duration(minutes: 5)).toString());
+      return Response.found(
+        s3
+            .presignGet(
+              '/${artifact.group(1)}',
+              expires: const Duration(minutes: 5),
+            )
+            .toString(),
+      );
     }
     return Response.notFound(jsonEncode({'error': 'not found'}));
   }
 
-  final server = await shelf_io.serve(const Pipeline().addHandler(handler), InternetAddress.anyIPv4, port);
-  stdout.writeln('download API on http://${server.address.host}:${server.port}/mobile (bucket ${s3.describe()})');
+  final server = await shelf_io.serve(
+    const Pipeline().addHandler(handler),
+    InternetAddress.anyIPv4,
+    port,
+  );
+  stdout.writeln(
+    'download API on http://${server.address.host}:${server.port}/mobile (bucket ${s3.describe()})',
+  );
 }

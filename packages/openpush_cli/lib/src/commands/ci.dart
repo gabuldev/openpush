@@ -7,6 +7,7 @@ import '../errors.dart';
 import '../flutter_sdk.dart';
 import '../keystore.dart';
 import '../project.dart';
+import '../version.dart';
 
 /// Writes GitHub Actions workflows for this project. After that, the only
 /// thing left is creating the repository secrets the command lists.
@@ -14,11 +15,22 @@ class CiCommand extends Command<int> {
   CiCommand() {
     argParser
       ..addOption('provider', allowed: ['github'], defaultsTo: 'github')
-      ..addOption('flutter-version', help: 'Flutter version CI uses. Defaults to the one on this machine; must match your releases.')
+      ..addOption(
+        'flutter-version',
+        help: 'Flutter version CI uses. Defaults to the one on this machine; must match your releases.',
+      )
       ..addOption('flavor', help: 'Product flavor every build uses.')
       ..addOption('target', abbr: 't', help: 'Entry point every build uses.')
       ..addOption('dart-define-from-file', help: 'Defines file every build uses (committed to the repo).')
-      ..addOption('cli-ref', defaultsTo: 'main', help: 'Git ref of openpush the workflows install the CLI from.')
+      ..addOption(
+        'cli-version',
+        defaultsTo: openpushCliVersion,
+        help: 'openpush_cli version the workflows install from pub.dev.',
+      )
+      ..addOption(
+        'cli-ref',
+        help: 'Install the CLI from this git ref of github.com/gabuldev/openpush instead of pub.dev.',
+      )
       ..addFlag('force', help: 'Overwrite existing openpush workflows.');
   }
 
@@ -33,7 +45,8 @@ class CiCommand extends Command<int> {
     final project = await Project.load();
     final repoRoot = await _gitRoot(project.root);
     final appDir = p.relative(project.root.path, from: repoRoot.path);
-    final flutterVersion = args['flutter-version'] as String? ?? (await FlutterSdk.fromEnvironment().version()).flutterVersion;
+    final flutterVersion =
+        args['flutter-version'] as String? ?? (await FlutterSdk.fromEnvironment().version()).flutterVersion;
 
     final buildArgs = [
       if (args['flavor'] != null) '--flavor ${args['flavor']}',
@@ -50,7 +63,12 @@ class CiCommand extends Command<int> {
     final vars = _Vars(
       appDir: appDir,
       flutterVersion: flutterVersion,
-      cliRef: args['cli-ref'] as String,
+      cliInstall: switch (args['cli-ref'] as String?) {
+        final ref? =>
+          'dart pub global activate --source git https://github.com/gabuldev/openpush.git '
+              '--git-path packages/openpush_cli --git-ref $ref',
+        null => 'dart pub global activate openpush_cli ${args['cli-version']}',
+      },
       buildArgs: buildArgs,
       uploadEnv: uploadSecrets.map((s) => '  $s: \${{ secrets.$s }}').join('\n'),
     );
@@ -85,13 +103,16 @@ class CiCommand extends Command<int> {
     }
     stdout
       ..writeln('')
-      ..writeln('  GIT_DEPS_TOKEN                  only while openpush (or another git dependency) is private:')
-      ..writeln('                                  a fine-grained token with read access to those repositories')
       ..writeln('')
       ..writeln('Optional:')
+      ..writeln(
+        '  GIT_DEPS_TOKEN                  only if the app has private git dependencies: a token that can read them',
+      )
       ..writeln('  ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD, ANDROID_KEY_ALIAS')
       ..writeln('      sign store builds in CI (writes android/key.properties, Flutter docs layout)')
-      ..writeln('  variable OPENPUSH_LIVE_RELEASES   releases the weekly refresh keeps signed, e.g. "1.4.0+40 1.5.0+41"')
+      ..writeln(
+        '  variable OPENPUSH_LIVE_RELEASES   releases the weekly refresh keeps signed, e.g. "1.4.0+40 1.5.0+41"',
+      )
       ..writeln('')
       ..writeln('Then: Actions → "openpush release" to build the store version, "openpush patch" for fixes.');
     return 0;
@@ -105,17 +126,23 @@ class CiCommand extends Command<int> {
 }
 
 class _Vars {
-  _Vars({required this.appDir, required this.flutterVersion, required this.cliRef, required this.buildArgs, required this.uploadEnv});
+  _Vars({
+    required this.appDir,
+    required this.flutterVersion,
+    required this.cliInstall,
+    required this.buildArgs,
+    required this.uploadEnv,
+  });
   final String appDir;
   final String flutterVersion;
-  final String cliRef;
+  final String cliInstall;
   final String buildArgs;
   final String uploadEnv;
 
   String apply(String template) => template
       .replaceAll('__APP_DIR__', appDir)
       .replaceAll('__FLUTTER_VERSION__', flutterVersion)
-      .replaceAll('__CLI_REF__', cliRef)
+      .replaceAll('__CLI_INSTALL__', cliInstall)
       .replaceAll(' __BUILD_ARGS__', buildArgs.isEmpty ? '' : ' $buildArgs')
       .replaceAll('__UPLOAD_ENV__\n', uploadEnv.isEmpty ? '' : '$uploadEnv\n');
 }
@@ -140,8 +167,7 @@ const _setupFlutter = r'''      - uses: actions/checkout@v7
           cache: true
       - name: Install openpush CLI
         run: |
-          dart pub global activate --source git https://github.com/gabuldev/openpush.git \
-            --git-path packages/openpush_cli --git-ref "$OPENPUSH_CLI_REF"
+          __CLI_INSTALL__
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 ''';
 
@@ -152,21 +178,20 @@ const _setupDart = r'''      - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
       - name: Install openpush CLI
         run: |
-          dart pub global activate --source git https://github.com/gabuldev/openpush.git \
-            --git-path packages/openpush_cli --git-ref "$OPENPUSH_CLI_REF"
+          __CLI_INSTALL__
           echo "$HOME/.pub-cache/bin" >> "$GITHUB_PATH"
 ''';
 
 const _env = r'''env:
   # Patches must be built with the exact Flutter version of their release.
   FLUTTER_VERSION: "__FLUTTER_VERSION__"
-  OPENPUSH_CLI_REF: __CLI_REF__
   OPENPUSH_PRIVATE_KEY: ${{ secrets.OPENPUSH_PRIVATE_KEY }}
 __UPLOAD_ENV__
   GIT_DEPS_TOKEN: ${{ secrets.GIT_DEPS_TOKEN }}
 ''';
 
-const _release = _header +
+const _release =
+    _header +
     r'''name: openpush release
 
 # Builds the store version, registers it with openpush and keeps the build
@@ -230,7 +255,8 @@ jobs:
             __APP_DIR__/build/app/outputs/flutter-apk/*-release.apk
 ''';
 
-const _patch = _header +
+const _patch =
+    _header +
     r'''name: openpush patch
 
 # Builds the Dart code of the selected branch as a patch for the release in
@@ -273,7 +299,8 @@ jobs:
         run: openpush patch --rollout "$ROLLOUT" --channel "$CHANNEL" __BUILD_ARGS__
 ''';
 
-const _manage = _header +
+const _manage =
+    _header +
     r'''name: openpush manage
 
 # Change the rollout of the current patch, or revoke it.
@@ -333,7 +360,8 @@ jobs:
           fi
 ''';
 
-const _refresh = _header +
+const _refresh =
+    _header +
     r'''name: openpush refresh
 
 # Re-signs the manifests of the releases in use so they never expire on

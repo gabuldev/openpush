@@ -22,11 +22,7 @@ sealed class OpenPushEvent {
 
   Map<String, Object> get extra => const {};
 
-  Map<String, Object> get properties => {
-        'openpush_release_id': releaseId,
-        'openpush_install_id': installId,
-        ...extra,
-      };
+  Map<String, Object> get properties => {'openpush_release_id': releaseId, 'openpush_install_id': installId, ...extra};
 
   @override
   String toString() => '$name $properties';
@@ -34,7 +30,12 @@ sealed class OpenPushEvent {
 
 /// A patch was downloaded, verified and will boot on the next cold start.
 class PatchDownloaded extends OpenPushEvent {
-  const PatchDownloaded({required this.patchNumber, required super.releaseId, required super.installId, required super.at});
+  const PatchDownloaded({
+    required this.patchNumber,
+    required super.releaseId,
+    required super.installId,
+    required super.at,
+  });
   final int patchNumber;
   @override
   String get name => 'openpush_patch_downloaded';
@@ -44,7 +45,12 @@ class PatchDownloaded extends OpenPushEvent {
 
 /// A patch booted and reported healthy: the update reached this device.
 class PatchActivated extends OpenPushEvent {
-  const PatchActivated({required this.patchNumber, required super.releaseId, required super.installId, required super.at});
+  const PatchActivated({
+    required this.patchNumber,
+    required super.releaseId,
+    required super.installId,
+    required super.at,
+  });
   final int patchNumber;
   @override
   String get name => 'openpush_patch_activated';

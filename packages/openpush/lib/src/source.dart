@@ -75,8 +75,8 @@ typedef HeadersProvider = FutureOr<Map<String, String>> Function();
 /// S3 or a CDN.
 class HttpPatchSource implements PatchSource {
   HttpPatchSource(String baseUrl, {this.headers, HttpClient? client})
-      : baseUrl = Uri.parse(baseUrl),
-        _client = client ?? HttpClient();
+    : baseUrl = Uri.parse(baseUrl),
+      _client = client ?? HttpClient();
 
   final Uri baseUrl;
   final HeadersProvider? headers;
@@ -84,9 +84,8 @@ class HttpPatchSource implements PatchSource {
 
   static const maxRedirects = 5;
 
-  Uri manifestUrl(PatchRequest r) => baseUrl.replace(
-        path: _join(baseUrl.path, ServerPaths.manifest(r.appId, r.releaseId, r.channel)),
-      );
+  Uri manifestUrl(PatchRequest r) =>
+      baseUrl.replace(path: _join(baseUrl.path, ServerPaths.manifest(r.appId, r.releaseId, r.channel)));
 
   @override
   Future<SignedEnvelope?> fetchManifest(PatchRequest request) async {

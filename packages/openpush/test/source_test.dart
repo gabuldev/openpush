@@ -62,7 +62,10 @@ void main() {
   });
 
   test('manifest request carries auth and device headers under the base path', () async {
-    final source = HttpPatchSource('http://127.0.0.1:${api.port}/mobile/', headers: () async => {'authorization': 'Bearer user-token'});
+    final source = HttpPatchSource(
+      'http://127.0.0.1:${api.port}/mobile/',
+      headers: () async => {'authorization': 'Bearer user-token'},
+    );
     final envelope = await source.fetchManifest(request);
     expect(envelope!.payload, 'p');
     expect(apiHeaders['path'], '/mobile/v1/apps/com.x/releases/1.0.0%2B1/channels/stable/manifest');
@@ -76,8 +79,15 @@ void main() {
   });
 
   test('redirect to another origin drops the bearer token and device headers', () async {
-    final source = HttpPatchSource('http://127.0.0.1:${api.port}/mobile', headers: () => {'authorization': 'Bearer user-token'});
-    final artifact = PatchArtifact(url: '../patches/1/arm64-v8a/libapp.so.gz', sha256: sha256.convert(payload).toString(), size: payload.length);
+    final source = HttpPatchSource(
+      'http://127.0.0.1:${api.port}/mobile',
+      headers: () => {'authorization': 'Bearer user-token'},
+    );
+    final artifact = PatchArtifact(
+      url: '../patches/1/arm64-v8a/libapp.so.gz',
+      sha256: sha256.convert(payload).toString(),
+      size: payload.length,
+    );
     final download = await source.openArtifact(request, artifact);
     final dir = await Directory.systemTemp.createTemp('openpush');
     final out = File('${dir.path}/libapp.so');
@@ -91,12 +101,19 @@ void main() {
   });
 
   test('a tampered artifact is rejected and nothing is written', () async {
-    final source = HttpPatchSource('http://127.0.0.1:${api.port}', headers: () => {'authorization': 'Bearer user-token'});
+    final source = HttpPatchSource(
+      'http://127.0.0.1:${api.port}',
+      headers: () => {'authorization': 'Bearer user-token'},
+    );
     final artifact = PatchArtifact(url: 'x.gz', sha256: '00' * 32, size: payload.length);
     final dir = await Directory.systemTemp.createTemp('openpush');
     final out = File('${dir.path}/libapp.so');
     await expectLater(
-      saveVerifiedArtifact(download: await source.openArtifact(request, artifact), artifact: artifact, destination: out),
+      saveVerifiedArtifact(
+        download: await source.openArtifact(request, artifact),
+        artifact: artifact,
+        destination: out,
+      ),
       throwsA(isA<ArtifactMismatch>()),
     );
     expect(out.existsSync(), isFalse);

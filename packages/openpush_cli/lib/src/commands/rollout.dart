@@ -21,7 +21,8 @@ Future<PatchManifest> _amend(
   final releaseId = release ?? await _pubspecRelease(project);
   final client = project.openRegistry();
   try {
-    final envelope = await client.getManifest(project.appId, releaseId, channel) ??
+    final envelope =
+        await client.getManifest(project.appId, releaseId, channel) ??
         (throw OpenPushError('no manifest on $channel for $releaseId'));
     final manifest = await envelope.verify(project.publicKey);
     if (patchNumber != null && manifest.patchNumber != patchNumber) {
@@ -65,8 +66,14 @@ class RolloutCommand extends Command<int> {
     final percent = int.tryParse(argResults!.rest[1]) ?? (throw UsageException('bad percent', usage));
     if (percent < 0 || percent > 100) throw UsageException('percent must be 0..100', usage);
     final project = await Project.load();
-    await _amend(project, argResults!['channel'] as String, patch, parseValidity(argResults!), (m) => m.copyWith(rollout: percent),
-        release: argResults!['release'] as String?);
+    await _amend(
+      project,
+      argResults!['channel'] as String,
+      patch,
+      parseValidity(argResults!),
+      (m) => m.copyWith(rollout: percent),
+      release: argResults!['release'] as String?,
+    );
     stdout.writeln('patch $patch now at $percent%');
     return 0;
   }
@@ -89,8 +96,14 @@ class RevokeCommand extends Command<int> {
     if (argResults!.rest.length != 1) throw UsageException('expected <patch>', usage);
     final patch = int.tryParse(argResults!.rest[0]) ?? (throw UsageException('bad patch number', usage));
     final project = await Project.load();
-    await _amend(project, argResults!['channel'] as String, patch, parseValidity(argResults!), (m) => m.copyWith(revoked: true),
-        release: argResults!['release'] as String?);
+    await _amend(
+      project,
+      argResults!['channel'] as String,
+      patch,
+      parseValidity(argResults!),
+      (m) => m.copyWith(revoked: true),
+      release: argResults!['release'] as String?,
+    );
     stdout.writeln('patch $patch revoked');
     return 0;
   }
@@ -116,15 +129,22 @@ class RefreshCommand extends Command<int> {
   Future<int> run() async {
     final project = await Project.load();
     final args = argResults!;
-    final releases = (args['release'] as List<String>)
-        .expand((r) => r.split(RegExp(r'[\s,]+')))
-        .where((r) => r.isNotEmpty)
-        .toList();
+    final releases =
+        (args['release'] as List<String>).expand((r) => r.split(RegExp(r'[\s,]+'))).where((r) => r.isNotEmpty).toList();
     if (releases.isEmpty) releases.add(await _pubspecRelease(project));
     for (final release in releases) {
       try {
-        final updated = await _amend(project, args['channel'] as String, null, parseValidity(args), (m) => m, release: release);
-        stdout.writeln('$release: patch ${updated.patchNumber} re-signed, valid until ${updated.expiresAt.toIso8601String()}');
+        final updated = await _amend(
+          project,
+          args['channel'] as String,
+          null,
+          parseValidity(args),
+          (m) => m,
+          release: release,
+        );
+        stdout.writeln(
+          '$release: patch ${updated.patchNumber} re-signed, valid until ${updated.expiresAt.toIso8601String()}',
+        );
       } on OpenPushError catch (e) {
         if (!(args['skip-missing'] as bool) || !e.message.startsWith('no manifest')) rethrow;
         stdout.writeln('$release: ${e.message}, skipped');

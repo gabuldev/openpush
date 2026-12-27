@@ -78,11 +78,12 @@ class _HomePageState extends State<HomePage> {
           const SizedBox(height: 24),
           ValueListenableBuilder<OpenPushStatus>(
             valueListenable: openpush.status,
-            builder: (context, status, _) => ListTile(
-              leading: const Icon(Icons.sync),
-              title: const Text('Status'),
-              subtitle: Text(_describe(status)),
-            ),
+            builder:
+                (context, status, _) => ListTile(
+                  leading: const Icon(Icons.sync),
+                  title: const Text('Status'),
+                  subtitle: Text(_describe(status)),
+                ),
           ),
           if (info != null) ...[
             ListTile(
@@ -93,39 +94,48 @@ class _HomePageState extends State<HomePage> {
           ],
           ValueListenableBuilder<PatchState?>(
             valueListenable: openpush.state,
-            builder: (context, state, _) => state == null
-                ? const SizedBox.shrink()
-                : Column(
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.layers),
-                        title: Text('active: ${state.active ?? '-'}   staged: ${state.staged ?? '-'}'),
-                        subtitle: Text('boot attempts ${state.bootAttempts}, failures ${state.bootFailures}'
-                            '${state.badPatches.isEmpty ? '' : ' · blocked: ${state.badPatches.map((p) => p.patchNumber).join(', ')}'}'),
-                      ),
-                      for (final event in state.events.reversed.take(5))
-                        ListTile(
-                          dense: true,
-                          leading: const Icon(Icons.history, size: 18),
-                          title: Text('${event.type} patch ${event.patchNumber}'),
-                          subtitle: event.detail.isEmpty ? null : Text(event.detail),
+            builder:
+                (context, state, _) =>
+                    state == null
+                        ? const SizedBox.shrink()
+                        : Column(
+                          children: [
+                            ListTile(
+                              leading: const Icon(Icons.layers),
+                              title: Text('active: ${state.active ?? '-'}   staged: ${state.staged ?? '-'}'),
+                              subtitle: Text(
+                                'boot attempts ${state.bootAttempts}, failures ${state.bootFailures}'
+                                '${state.badPatches.isEmpty ? '' : ' · blocked: ${state.badPatches.map((p) => p.patchNumber).join(', ')}'}',
+                              ),
+                            ),
+                            for (final event in state.events.reversed.take(5))
+                              ListTile(
+                                dense: true,
+                                leading: const Icon(Icons.history, size: 18),
+                                title: Text('${event.type} patch ${event.patchNumber}'),
+                                subtitle: event.detail.isEmpty ? null : Text(event.detail),
+                              ),
+                          ],
                         ),
-                    ],
-                  ),
           ),
           ValueListenableBuilder<List<OpenPushEvent>>(
             valueListenable: reportedEvents,
-            builder: (context, events, _) => Column(
-              children: [
-                for (final event in events.take(4))
-                  ListTile(
-                    dense: true,
-                    leading: const Icon(Icons.insights, size: 18),
-                    title: Text(event.name),
-                    subtitle: Text(event.extra.entries.map((e) => '${e.key.replaceFirst('openpush_', '')}: ${e.value}').join(' · ')),
-                  ),
-              ],
-            ),
+            builder:
+                (context, events, _) => Column(
+                  children: [
+                    for (final event in events.take(4))
+                      ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.insights, size: 18),
+                        title: Text(event.name),
+                        subtitle: Text(
+                          event.extra.entries
+                              .map((e) => '${e.key.replaceFirst('openpush_', '')}: ${e.value}')
+                              .join(' · '),
+                        ),
+                      ),
+                  ],
+                ),
           ),
           const SizedBox(height: 24),
           FilledButton.icon(
@@ -151,14 +161,14 @@ class _HomePageState extends State<HomePage> {
   }
 
   String _describe(OpenPushStatus status) => switch (status) {
-        Idle() => 'idle',
-        Disabled(:final reason) => 'disabled: $reason',
-        Checking() => 'checking server…',
-        Downloading(:final patchNumber, :final progress) =>
-          'downloading patch $patchNumber: ${(progress * 100).toStringAsFixed(0)}%',
-        Staged(:final patch) => '$patch staged — restart the app to boot it',
-        UpToDate() => 'up to date',
-        NotApplicable(:final reason) => 'not applicable: $reason',
-        Failed(:final error) => 'failed: $error',
-      };
+    Idle() => 'idle',
+    Disabled(:final reason) => 'disabled: $reason',
+    Checking() => 'checking server…',
+    Downloading(:final patchNumber, :final progress) =>
+      'downloading patch $patchNumber: ${(progress * 100).toStringAsFixed(0)}%',
+    Staged(:final patch) => '$patch staged — restart the app to boot it',
+    UpToDate() => 'up to date',
+    NotApplicable(:final reason) => 'not applicable: $reason',
+    Failed(:final error) => 'failed: $error',
+  };
 }

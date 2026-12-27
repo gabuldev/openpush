@@ -2,12 +2,7 @@ import 'canonical_json.dart';
 
 /// One downloadable library for one ABI.
 class PatchArtifact {
-  const PatchArtifact({
-    required this.url,
-    required this.sha256,
-    required this.size,
-    this.encoding = 'gzip',
-  });
+  const PatchArtifact({required this.url, required this.sha256, required this.size, this.encoding = 'gzip'});
 
   /// Absolute URL, or a path relative to the manifest URL.
   final String url;
@@ -22,18 +17,13 @@ class PatchArtifact {
   final String encoding;
 
   factory PatchArtifact.fromJson(Map<String, Object?> json) => PatchArtifact(
-        url: json['url'] as String,
-        sha256: json['sha256'] as String,
-        size: json['size'] as int,
-        encoding: (json['encoding'] as String?) ?? 'gzip',
-      );
+    url: json['url'] as String,
+    sha256: json['sha256'] as String,
+    size: json['size'] as int,
+    encoding: (json['encoding'] as String?) ?? 'gzip',
+  );
 
-  Map<String, Object?> toJson() => {
-        'url': url,
-        'sha256': sha256,
-        'size': size,
-        'encoding': encoding,
-      };
+  Map<String, Object?> toJson() => {'url': url, 'sha256': sha256, 'size': size, 'encoding': encoding};
 }
 
 /// What a device downloads to learn about the latest patch on a channel.
@@ -82,34 +72,34 @@ class PatchManifest {
   bool isExpired(DateTime now) => now.isAfter(expiresAt);
 
   factory PatchManifest.fromJson(Map<String, Object?> json) => PatchManifest(
-        appId: json['app_id'] as String,
-        releaseId: json['release_id'] as String,
-        engineRevision: json['engine_revision'] as String,
-        flutterVersion: json['flutter_version'] as String,
-        channel: json['channel'] as String,
-        patchNumber: json['patch_number'] as int,
-        rollout: json['rollout'] as int,
-        revoked: json['revoked'] as bool,
-        artifacts: (json['artifacts'] as Map<String, Object?>).map(
-          (abi, a) => MapEntry(abi, PatchArtifact.fromJson(a as Map<String, Object?>)),
-        ),
-        createdAt: DateTime.parse(json['created_at'] as String),
-        expiresAt: DateTime.parse(json['expires_at'] as String),
-      );
+    appId: json['app_id'] as String,
+    releaseId: json['release_id'] as String,
+    engineRevision: json['engine_revision'] as String,
+    flutterVersion: json['flutter_version'] as String,
+    channel: json['channel'] as String,
+    patchNumber: json['patch_number'] as int,
+    rollout: json['rollout'] as int,
+    revoked: json['revoked'] as bool,
+    artifacts: (json['artifacts'] as Map<String, Object?>).map(
+      (abi, a) => MapEntry(abi, PatchArtifact.fromJson(a as Map<String, Object?>)),
+    ),
+    createdAt: DateTime.parse(json['created_at'] as String),
+    expiresAt: DateTime.parse(json['expires_at'] as String),
+  );
 
   Map<String, Object?> toJson() => {
-        'app_id': appId,
-        'release_id': releaseId,
-        'engine_revision': engineRevision,
-        'flutter_version': flutterVersion,
-        'channel': channel,
-        'patch_number': patchNumber,
-        'rollout': rollout,
-        'revoked': revoked,
-        'artifacts': artifacts.map((abi, a) => MapEntry(abi, a.toJson())),
-        'created_at': createdAt.toUtc().toIso8601String(),
-        'expires_at': expiresAt.toUtc().toIso8601String(),
-      };
+    'app_id': appId,
+    'release_id': releaseId,
+    'engine_revision': engineRevision,
+    'flutter_version': flutterVersion,
+    'channel': channel,
+    'patch_number': patchNumber,
+    'rollout': rollout,
+    'revoked': revoked,
+    'artifacts': artifacts.map((abi, a) => MapEntry(abi, a.toJson())),
+    'created_at': createdAt.toUtc().toIso8601String(),
+    'expires_at': expiresAt.toUtc().toIso8601String(),
+  };
 
   /// The bytes that get signed.
   String toCanonicalJson() => canonicalJson(toJson());
@@ -121,16 +111,16 @@ class PatchManifest {
   }
 
   PatchManifest copyWith({int? rollout, bool? revoked, DateTime? createdAt, DateTime? expiresAt}) => PatchManifest(
-        appId: appId,
-        releaseId: releaseId,
-        engineRevision: engineRevision,
-        flutterVersion: flutterVersion,
-        channel: channel,
-        patchNumber: patchNumber,
-        rollout: rollout ?? this.rollout,
-        revoked: revoked ?? this.revoked,
-        artifacts: artifacts,
-        createdAt: createdAt ?? this.createdAt,
-        expiresAt: expiresAt ?? this.expiresAt,
-      );
+    appId: appId,
+    releaseId: releaseId,
+    engineRevision: engineRevision,
+    flutterVersion: flutterVersion,
+    channel: channel,
+    patchNumber: patchNumber,
+    rollout: rollout ?? this.rollout,
+    revoked: revoked ?? this.revoked,
+    artifacts: artifacts,
+    createdAt: createdAt ?? this.createdAt,
+    expiresAt: expiresAt ?? this.expiresAt,
+  );
 }

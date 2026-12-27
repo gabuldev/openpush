@@ -14,19 +14,14 @@ class SignedEnvelope {
   final String payload;
   final String signature;
 
-  factory SignedEnvelope.fromJson(Map<String, Object?> json) => SignedEnvelope(
-        payload: json['payload'] as String,
-        signature: json['signature'] as String,
-      );
+  factory SignedEnvelope.fromJson(Map<String, Object?> json) =>
+      SignedEnvelope(payload: json['payload'] as String, signature: json['signature'] as String);
 
   Map<String, Object?> toJson() => {'payload': payload, 'signature': signature};
 
   static Future<SignedEnvelope> sign(PatchManifest manifest, OpenPushKeyPair key) async {
     final bytes = utf8.encode(manifest.toCanonicalJson());
-    return SignedEnvelope(
-      payload: base64Url.encode(bytes),
-      signature: base64Url.encode(await key.sign(bytes)),
-    );
+    return SignedEnvelope(payload: base64Url.encode(bytes), signature: base64Url.encode(await key.sign(bytes)));
   }
 
   /// Returns the manifest if the signature is valid for [publicKeyBase64],

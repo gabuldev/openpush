@@ -16,8 +16,12 @@ void main() {
       ),
       clock: () => DateTime.utc(2013, 5, 24),
     );
-    final headers = s3.sign('GET', Uri.parse('https://examplebucket.s3.amazonaws.com/test.txt'), Uint8List(0),
-        extra: {'range': 'bytes=0-9'});
+    final headers = s3.sign(
+      'GET',
+      Uri.parse('https://examplebucket.s3.amazonaws.com/test.txt'),
+      Uint8List(0),
+      extra: {'range': 'bytes=0-9'},
+    );
     expect(
       headers['authorization'],
       'AWS4-HMAC-SHA256 Credential=AKIAIOSFODNN7EXAMPLE/20130524/us-east-1/s3/aws4_request, '
@@ -57,8 +61,10 @@ void main() {
     );
     final key = s3.objectKey('/v1/apps/com.x/releases/1.0.0%2B1/channels/stable/manifest');
     expect(key, 'mobile/v1/apps/com.x/releases/1.0.0+1/channels/stable/manifest');
-    expect(s3.objectUrl(key).toString(),
-        'http://127.0.0.1:9000/b/mobile/v1/apps/com.x/releases/1.0.0%2B1/channels/stable/manifest');
+    expect(
+      s3.objectUrl(key).toString(),
+      'http://127.0.0.1:9000/b/mobile/v1/apps/com.x/releases/1.0.0%2B1/channels/stable/manifest',
+    );
   });
 
   test('without endpoint, AWS virtual-hosted URLs are used', () {

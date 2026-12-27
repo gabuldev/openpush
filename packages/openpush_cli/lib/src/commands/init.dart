@@ -10,9 +10,11 @@ import '../project.dart';
 class InitCommand extends Command<int> {
   InitCommand() {
     argParser
-      ..addOption('server',
-          help: 'openpush-server (or `openpush serve`) URL, used for both upload and download.',
-          defaultsTo: 'http://127.0.0.1:8080')
+      ..addOption(
+        'server',
+        help: 'openpush-server (or `openpush serve`) URL, used for both upload and download.',
+        defaultsTo: 'http://127.0.0.1:8080',
+      )
       ..addOption('s3-bucket', help: 'Upload to this S3-compatible bucket instead of an openpush server.')
       ..addOption('s3-endpoint', help: 'S3-compatible endpoint (R2, MinIO, GCS...). Omit for AWS S3.')
       ..addOption('s3-region', defaultsTo: 'us-east-1', help: 'Bucket region (`auto` for Cloudflare R2).')
@@ -33,7 +35,8 @@ class InitCommand extends Command<int> {
     if (!File(p.join(root.path, 'pubspec.yaml')).existsSync()) {
       throw const OpenPushError('run this inside a Flutter project');
     }
-    final appId = argResults!['app-id'] as String? ??
+    final appId =
+        argResults!['app-id'] as String? ??
         Project.detectApplicationId(root) ??
         (throw const OpenPushError('could not detect applicationId; pass --app-id'));
 
@@ -44,7 +47,8 @@ class InitCommand extends Command<int> {
     final String uploadSection;
     final String downloadUrl;
     if (bucket != null) {
-      downloadUrl = args['download-url'] as String? ??
+      downloadUrl =
+          args['download-url'] as String? ??
           (throw const OpenPushError('with --s3-bucket, also pass --download-url (the public URL devices read from)'));
       final endpoint = args['s3-endpoint'] as String?;
       uploadSection = [
@@ -58,7 +62,8 @@ class InitCommand extends Command<int> {
     } else {
       final server = args['server'] as String;
       downloadUrl = args['download-url'] as String? ?? server;
-      uploadSection = 'upload:\n  type: http\n  url: $server\n  # token: OPENPUSH_TOKEN in the environment, if the server requires one';
+      uploadSection =
+          'upload:\n  type: http\n  url: $server\n  # token: OPENPUSH_TOKEN in the environment, if the server requires one';
     }
     await config.writeAsString('''
 # openpush configuration. Safe to commit: it holds no secrets.

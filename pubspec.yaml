@@ -1,0 +1,13 @@
+# Development workspace. Each package is published on its own; this file only
+# lets them resolve against each other locally (https://dart.dev/tools/pub/workspaces).
+name: openpush_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.7.0
+
+workspace:
+  - packages/openpush_protocol
+  - packages/openpush
+  - packages/openpush/example
+  - packages/openpush_cli

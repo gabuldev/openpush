@@ -4,24 +4,28 @@ import 'package:openpush_protocol/openpush_protocol.dart';
 import 'package:test/test.dart';
 
 PatchManifest sample({int rollout = 100}) => PatchManifest(
-      appId: 'dev.openpush.example',
-      releaseId: '1.0.0+1',
-      engineRevision: 'abc123',
-      flutterVersion: '3.47.9',
-      channel: 'stable',
-      patchNumber: 2,
-      rollout: rollout,
-      revoked: false,
-      artifacts: {
-        'arm64-v8a': const PatchArtifact(url: 'a.gz', sha256: 'ff', size: 10),
-      },
-      createdAt: DateTime.utc(2026, 11, 4),
-      expiresAt: DateTime.utc(2026, 12, 4),
-    );
+  appId: 'dev.openpush.example',
+  releaseId: '1.0.0+1',
+  engineRevision: 'abc123',
+  flutterVersion: '3.47.9',
+  channel: 'stable',
+  patchNumber: 2,
+  rollout: rollout,
+  revoked: false,
+  artifacts: {'arm64-v8a': const PatchArtifact(url: 'a.gz', sha256: 'ff', size: 10)},
+  createdAt: DateTime.utc(2026, 11, 4),
+  expiresAt: DateTime.utc(2026, 12, 4),
+);
 
 void main() {
   test('canonical json sorts keys and has no whitespace', () {
-    expect(canonicalJson({'b': 1, 'a': [true, null, 'x']}), '{"a":[true,null,"x"],"b":1}');
+    expect(
+      canonicalJson({
+        'b': 1,
+        'a': [true, null, 'x'],
+      }),
+      '{"a":[true,null,"x"],"b":1}',
+    );
     expect(() => canonicalJson({'a': 1.5}), throwsArgumentError);
   });
 

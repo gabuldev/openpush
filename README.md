@@ -71,20 +71,14 @@ routes to.
 ### 1. Install the CLI
 
 ```sh
-dart pub global activate --source git https://github.com/gabuldev/openpush.git --git-path packages/openpush_cli
+dart pub global activate openpush_cli
 openpush --help
 ```
 
 ### 2. Add the plugin
 
-```yaml
-# pubspec.yaml
-dependencies:
-  openpush:
-    git:
-      url: https://github.com/gabuldev/openpush.git
-      path: packages/openpush
-      ref: main   # pin a commit for production
+```sh
+flutter pub add openpush
 ```
 
 ### 3. Create the config and signing key
@@ -242,7 +236,7 @@ Then create the secrets it prints. Nothing else to configure:
 |---|---|
 | `OPENPUSH_PRIVATE_KEY` | `gh secret set OPENPUSH_PRIVATE_KEY < ~/.openpush/keys/<app_id>.key` |
 | `OPENPUSH_S3_ACCESS_KEY_ID`, `OPENPUSH_S3_SECRET_ACCESS_KEY` | bucket write credentials (`OPENPUSH_TOKEN` for `upload.type: http`) |
-| `GIT_DEPS_TOKEN` | only while openpush (or another git dependency) is private: a token that can read it |
+| `GIT_DEPS_TOKEN` | optional: only if your app has private git dependencies |
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS` | optional: sign store builds in CI (written as `android/key.properties`, the layout from the Flutter docs) |
 
 And, optionally, the repository **variable** `OPENPUSH_LIVE_RELEASES`
@@ -391,7 +385,7 @@ and supports iOS. openpush uses the stock Flutter engine through a supported
 
 ## Roadmap
 
-- **v1**: binary diffs, Kotlin unit tests for the boot protocol, pub.dev release.
+- **v1**: binary diffs, Kotlin unit tests for the boot protocol.
 - **v2**: iOS (needs an interpreter for changed Dart functions; separate design).
 
 ## License

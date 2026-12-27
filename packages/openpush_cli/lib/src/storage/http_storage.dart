@@ -8,9 +8,10 @@ import 'storage.dart';
 
 /// Talks to `openpush serve` (or anything implementing the same PUT/GET).
 class HttpStorage implements Storage {
+  /// Storage at [baseUrl]; [token] is sent as a bearer token when set.
   HttpStorage(String baseUrl, {String? token})
-      : _base = Uri.parse(baseUrl),
-        _token = token ?? Platform.environment['OPENPUSH_TOKEN'];
+    : _base = Uri.parse(baseUrl),
+      _token = token ?? Platform.environment['OPENPUSH_TOKEN'];
 
   final Uri _base;
   final String? _token;
@@ -22,8 +23,11 @@ class HttpStorage implements Storage {
 
   @override
   Future<void> put(String path, Uint8List body, {required String contentType, required String cacheControl}) async {
-    final response = await _http.put(_url(path),
-        headers: {..._auth, 'content-type': contentType, 'cache-control': cacheControl}, body: body);
+    final response = await _http.put(
+      _url(path),
+      headers: {..._auth, 'content-type': contentType, 'cache-control': cacheControl},
+      body: body,
+    );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw OpenPushError('PUT ${_url(path)} → ${response.statusCode} ${response.body}');
     }

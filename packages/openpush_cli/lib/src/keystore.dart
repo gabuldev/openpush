@@ -36,6 +36,5 @@ class Keystore {
 
   String pathFor(String appId) => _file(appId).path;
 
-  static Directory _homeDir() =>
-      Directory(Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? '.');
+  static Directory _homeDir() => Directory(Platform.environment['HOME'] ?? Platform.environment['USERPROFILE'] ?? '.');
 }

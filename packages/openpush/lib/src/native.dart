@@ -36,25 +36,24 @@ class OpenPushNative {
     );
   }
 
-  Future<PatchState> getState() async =>
-      PatchState.fromJsonString((await _channel.invokeMethod<String>('getState'))!);
+  Future<PatchState> getState() async => PatchState.fromJsonString((await _channel.invokeMethod<String>('getState'))!);
 
   Future<PatchState> markBootSuccessful() async =>
       PatchState.fromJsonString((await _channel.invokeMethod<String>('markBootSuccessful'))!);
 
   Future<PatchState> stagePatch({required int patchNumber, required String releaseId, required String path}) async =>
-      PatchState.fromJsonString((await _channel.invokeMethod<String>('stagePatch', {
-        'patch_number': patchNumber,
-        'release_id': releaseId,
-        'path': path,
-      }))!);
+      PatchState.fromJsonString(
+        (await _channel.invokeMethod<String>('stagePatch', {
+          'patch_number': patchNumber,
+          'release_id': releaseId,
+          'path': path,
+        }))!,
+      );
 
   Future<PatchState> ackEvents(int seq) async =>
       PatchState.fromJsonString((await _channel.invokeMethod<String>('ackEvents', {'seq': seq}))!);
 
-  Future<PatchState> rollback({int? patchNumber, required String reason}) async =>
-      PatchState.fromJsonString((await _channel.invokeMethod<String>('rollback', {
-        'patch_number': patchNumber,
-        'reason': reason,
-      }))!);
+  Future<PatchState> rollback({int? patchNumber, required String reason}) async => PatchState.fromJsonString(
+    (await _channel.invokeMethod<String>('rollback', {'patch_number': patchNumber, 'reason': reason}))!,
+  );
 }

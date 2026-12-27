@@ -21,12 +21,12 @@ void addBuildOptions(ArgParser parser) {
 
 /// Arguments forwarded to `flutter build`: the options above plus anything after `--`.
 List<String> forwardedBuildArgs(ArgResults args) => [
-      if (args['flavor'] != null) ...['--flavor', args['flavor'] as String],
-      if (args['target'] != null) ...['-t', args['target'] as String],
-      for (final d in args['dart-define'] as List<String>) '--dart-define=$d',
-      if (args['dart-define-from-file'] != null) '--dart-define-from-file=${args['dart-define-from-file']}',
-      ...args.rest,
-    ];
+  if (args['flavor'] != null) ...['--flavor', args['flavor'] as String],
+  if (args['target'] != null) ...['-t', args['target'] as String],
+  for (final d in args['dart-define'] as List<String>) '--dart-define=$d',
+  if (args['dart-define-from-file'] != null) '--dart-define-from-file=${args['dart-define-from-file']}',
+  ...args.rest,
+];
 
 class BuildOutput {
   const BuildOutput({required this.version, required this.libraries, required this.releaseId, required this.output});
@@ -63,9 +63,15 @@ Future<BuildOutput> buildAndExtract({
   }
   final flavor = args['flavor'] as String?;
   final outputs = p.join(project.root.path, 'build', 'app', 'outputs');
-  final defaultOutput = appBundle
-      ? p.join(outputs, 'bundle', flavor == null ? 'release' : '${flavor}Release', 'app${flavor == null ? '' : '-$flavor'}-release.aab')
-      : p.join(outputs, 'flutter-apk', 'app${flavor == null ? '' : '-${flavor.toLowerCase()}'}-release.apk');
+  final defaultOutput =
+      appBundle
+          ? p.join(
+            outputs,
+            'bundle',
+            flavor == null ? 'release' : '${flavor}Release',
+            'app${flavor == null ? '' : '-$flavor'}-release.aab',
+          )
+          : p.join(outputs, 'flutter-apk', 'app${flavor == null ? '' : '-${flavor.toLowerCase()}'}-release.apk');
   final apk = File(args['apk'] as String? ?? defaultOutput);
   return BuildOutput(version: version, libraries: await ApkLibraries.read(apk), releaseId: releaseId, output: apk);
 }

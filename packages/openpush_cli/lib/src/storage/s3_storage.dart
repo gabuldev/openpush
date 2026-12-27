@@ -11,15 +11,23 @@ import 'storage.dart';
 /// Credentials for [S3Storage], read from the environment so they can come
 /// from CI secrets or short-lived OIDC credentials (`AWS_SESSION_TOKEN`).
 class S3Credentials {
+  /// Credentials for SigV4 signing.
   const S3Credentials({required this.accessKeyId, required this.secretAccessKey, this.sessionToken});
 
+  /// Access key id.
   final String accessKeyId;
+
+  /// Secret access key.
   final String secretAccessKey;
+
+  /// Session token of temporary credentials, if any.
   final String? sessionToken;
 
+  /// Reads `OPENPUSH_S3_*`, falling back to the standard `AWS_*` variables.
   static S3Credentials fromEnvironment([Map<String, String>? env]) {
     final e = env ?? Platform.environment;
-    String? pick(List<String> names) => names.map((n) => e[n]).firstWhere((v) => v != null && v.isNotEmpty, orElse: () => null);
+    String? pick(List<String> names) =>
+        names.map((n) => e[n]).firstWhere((v) => v != null && v.isNotEmpty, orElse: () => null);
     final id = pick(['OPENPUSH_S3_ACCESS_KEY_ID', 'AWS_ACCESS_KEY_ID']);
     final secret = pick(['OPENPUSH_S3_SECRET_ACCESS_KEY', 'AWS_SECRET_ACCESS_KEY']);
     if (id == null || secret == null) {
@@ -43,6 +51,8 @@ class S3Credentials {
 /// URLs are used (`<endpoint>/<bucket>/<key>`), which every compatible store
 /// accepts; without it, AWS virtual-hosted URLs (`<bucket>.s3.<region>.amazonaws.com`).
 class S3Storage implements Storage {
+  /// A bucket in [region]; set [endpoint] for S3-compatible stores (R2, MinIO, GCS...)
+  /// and [prefix] to keep openpush objects under a folder.
   S3Storage({
     required this.bucket,
     required this.region,
@@ -51,13 +61,22 @@ class S3Storage implements Storage {
     this.prefix = '',
     http.Client? client,
     DateTime Function()? clock,
-  })  : _http = client ?? http.Client(),
-        _clock = clock ?? DateTime.now;
+  }) : _http = client ?? http.Client(),
+       _clock = clock ?? DateTime.now;
 
+  /// Bucket name.
   final String bucket;
+
+  /// Region used for signing (`auto` for Cloudflare R2).
   final String region;
+
+  /// Credentials used to sign requests.
   final S3Credentials credentials;
+
+  /// Custom endpoint for S3-compatible stores; null for AWS.
   final Uri? endpoint;
+
+  /// Folder prepended to every object key.
   final String prefix;
   final http.Client _http;
   final DateTime Function() _clock;
@@ -73,6 +92,7 @@ class S3Storage implements Storage {
     return segments.join('/');
   }
 
+  /// URL of the object stored at [key].
   Uri objectUrl(String key) {
     final encodedKey = key.split('/').map(_encodeSegment).join('/');
     if (endpoint != null) {
@@ -121,14 +141,22 @@ class S3Storage implements Storage {
     final keys = query.keys.toList()..sort();
     final canonicalQuery = keys.map((k) => '${_encodeSegment(k)}=${_encodeSegment(query[k]!)}').join('&');
     final canonicalRequest = ['GET', url.path, canonicalQuery, 'host:$host\n', 'host', 'UNSIGNED-PAYLOAD'].join('\n');
-    final stringToSign = ['AWS4-HMAC-SHA256', amzDate, scope, sha256.convert(utf8.encode(canonicalRequest)).toString()].join('\n');
+    final stringToSign = [
+      'AWS4-HMAC-SHA256',
+      amzDate,
+      scope,
+      sha256.convert(utf8.encode(canonicalRequest)).toString(),
+    ].join('\n');
     final signature = Hmac(sha256, _signingKey(date)).convert(utf8.encode(stringToSign)).toString();
     return Uri.parse('${url.scheme}://$host${url.path}?$canonicalQuery&X-Amz-Signature=$signature');
   }
 
   List<int> _signingKey(String date) {
     List<int> hmac(List<int> key, String data) => Hmac(sha256, key).convert(utf8.encode(data)).bytes;
-    return hmac(hmac(hmac(hmac(utf8.encode('AWS4${credentials.secretAccessKey}'), date), region), 's3'), 'aws4_request');
+    return hmac(
+      hmac(hmac(hmac(utf8.encode('AWS4${credentials.secretAccessKey}'), date), region), 's3'),
+      'aws4_request',
+    );
   }
 
   /// Returns the headers for a SigV4-signed request (no query string).
@@ -170,7 +198,8 @@ class S3Storage implements Storage {
 
     return {
       ...headers..remove('host'),
-      'authorization': 'AWS4-HMAC-SHA256 Credential=${credentials.accessKeyId}/$scope, '
+      'authorization':
+          'AWS4-HMAC-SHA256 Credential=${credentials.accessKeyId}/$scope, '
           'SignedHeaders=$signedHeaders, Signature=$signature',
     };
   }
@@ -181,7 +210,8 @@ class S3Storage implements Storage {
   @override
   String describe() => 's3://$bucket/${prefix.isEmpty ? '' : '$prefix/'}${endpoint == null ? '' : ' at $endpoint'}';
 
-  static bool _isDefaultPort(Uri url) => (url.scheme == 'https' && url.port == 443) || (url.scheme == 'http' && url.port == 80);
+  static bool _isDefaultPort(Uri url) =>
+      (url.scheme == 'https' && url.port == 443) || (url.scheme == 'http' && url.port == 80);
 
   static String _amzDate(DateTime t) {
     String two(int v) => v.toString().padLeft(2, '0');

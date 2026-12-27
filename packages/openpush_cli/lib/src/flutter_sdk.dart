@@ -35,12 +35,19 @@ class FlutterSdk {
     required List<String> extraArgs,
   }) async {
     final args = [
-      'build', target, '--release',
+      'build',
+      target,
+      '--release',
       for (final e in defines.entries) '--dart-define=${e.key}=${e.value}',
       ...extraArgs,
     ];
     stdout.writeln('\$ $executable ${args.join(' ')}');
-    final process = await Process.start(executable, args, workingDirectory: projectRoot.path, mode: ProcessStartMode.inheritStdio);
+    final process = await Process.start(
+      executable,
+      args,
+      workingDirectory: projectRoot.path,
+      mode: ProcessStartMode.inheritStdio,
+    );
     final code = await process.exitCode;
     if (code != 0) throw OpenPushError('flutter build failed with exit code $code');
   }

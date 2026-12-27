@@ -27,7 +27,13 @@ class ReleaseCommand extends Command<int> {
     final flutter = FlutterSdk.fromEnvironment();
     final version = await flutter.version();
     final aab = argResults!['aab'] as bool;
-    final out = await buildAndExtract(project: project, flutter: flutter, args: argResults!, version: version, appBundle: aab);
+    final out = await buildAndExtract(
+      project: project,
+      flutter: flutter,
+      args: argResults!,
+      version: version,
+      appBundle: aab,
+    );
 
     final release = ReleaseRecord(
       appId: project.appId,

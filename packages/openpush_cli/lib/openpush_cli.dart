@@ -10,19 +10,30 @@ import 'src/commands/release.dart';
 import 'src/commands/rollout.dart';
 import 'src/commands/serve.dart';
 import 'src/errors.dart';
+import 'src/version.dart';
 
+/// Runs the `openpush` command line with [args] and returns the process exit code.
+///
+/// Errors the user can act on are printed to stderr without a stack trace.
 Future<int> runOpenPush(List<String> args) async {
-  final runner = CommandRunner<int>('openpush', 'Open source code push for Flutter.')
-    ..addCommand(InitCommand())
-    ..addCommand(ReleaseCommand())
-    ..addCommand(PatchCommand())
-    ..addCommand(RolloutCommand())
-    ..addCommand(RevokeCommand())
-    ..addCommand(RefreshCommand())
-    ..addCommand(ServeCommand())
-    ..addCommand(CiCommand());
+  final runner =
+      CommandRunner<int>('openpush', 'Open source code push for Flutter.')
+        ..addCommand(InitCommand())
+        ..addCommand(ReleaseCommand())
+        ..addCommand(PatchCommand())
+        ..addCommand(RolloutCommand())
+        ..addCommand(RevokeCommand())
+        ..addCommand(RefreshCommand())
+        ..addCommand(ServeCommand())
+        ..addCommand(CiCommand());
+  runner.argParser.addFlag('version', negatable: false, help: 'Print the CLI version.');
   try {
-    return await runner.run(args) ?? 0;
+    final parsed = runner.parse(args);
+    if (parsed['version'] as bool) {
+      stdout.writeln('openpush $openpushCliVersion');
+      return 0;
+    }
+    return await runner.runCommand(parsed) ?? 0;
   } on UsageException catch (e) {
     stderr.writeln(e);
     return 64;

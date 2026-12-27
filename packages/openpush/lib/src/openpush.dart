@@ -35,8 +35,7 @@ class OpenPush {
   static OpenPush? _instance;
 
   /// The initialized instance. Throws if [initialize] was not called.
-  static OpenPush get instance =>
-      _instance ?? (throw StateError('OpenPush.initialize() has not been called'));
+  static OpenPush get instance => _instance ?? (throw StateError('OpenPush.initialize() has not been called'));
 
   final OpenPushConfig config;
   final PatchSource? _source;
@@ -74,7 +73,8 @@ class OpenPush {
     @visibleForTesting OpenPushNative native = const OpenPushNative(),
   }) async {
     if (_instance != null) return _instance!;
-    final resolved = source ??
+    final resolved =
+        source ??
         (config.downloadUrl.isEmpty
             ? null
             : HttpPatchSource(config.downloadUrl, headers: config.apiKey.isEmpty ? null : () => config.defaultHeaders));
@@ -143,12 +143,14 @@ class OpenPush {
     } catch (e, s) {
       debugPrint('openpush: check failed: $e\n$s');
       _status.value = Failed(e);
-      await _emit(PatchCheckFailed(
-        error: e.toString(),
-        releaseId: info.releaseId,
-        installId: info.state.installId,
-        at: DateTime.now(),
-      ));
+      await _emit(
+        PatchCheckFailed(
+          error: e.toString(),
+          releaseId: info.releaseId,
+          installId: info.state.installId,
+          at: DateTime.now(),
+        ),
+      );
       return _status.value;
     }
   }
@@ -213,18 +215,18 @@ class OpenPush {
       download: await source.openArtifact(request, artifact),
       artifact: artifact,
       destination: destination,
-      onProgress: (received, total) => _status.value = Downloading(
-        patchNumber: manifest.patchNumber,
-        received: received,
-        total: total,
-      ),
+      onProgress:
+          (received, total) =>
+              _status.value = Downloading(patchNumber: manifest.patchNumber, received: received, total: total),
     );
 
-    final staged = _setState(await _native.stagePatch(
-      patchNumber: manifest.patchNumber,
-      releaseId: manifest.releaseId,
-      path: destination.path,
-    ));
+    final staged = _setState(
+      await _native.stagePatch(
+        patchNumber: manifest.patchNumber,
+        releaseId: manifest.releaseId,
+        path: destination.path,
+      ),
+    );
     return Staged(staged.staged!);
   }
 
@@ -252,8 +254,8 @@ class OpenPush {
   Future<void> _deliverEvents(PatchState state) async {
     final onEvent = _onEvent;
     if (onEvent == null || _delivering) return;
-    final pending = state.events.where((e) => e.seq > state.reportedSeq).toList()
-      ..sort((a, b) => a.seq.compareTo(b.seq));
+    final pending =
+        state.events.where((e) => e.seq > state.reportedSeq).toList()..sort((a, b) => a.seq.compareTo(b.seq));
     if (pending.isEmpty) return;
     _delivering = true;
     try {
@@ -276,17 +278,17 @@ class OpenPush {
   }
 
   OpenPushEvent? _toEvent(PatchEvent e, String installId) => switch (e.type) {
-        'staged' => PatchDownloaded(patchNumber: e.patchNumber, releaseId: e.releaseId, installId: installId, at: e.at),
-        'activated' => PatchActivated(patchNumber: e.patchNumber, releaseId: e.releaseId, installId: installId, at: e.at),
-        'dropped' => PatchRolledBack(
-            patchNumber: e.patchNumber,
-            reason: e.detail,
-            releaseId: e.releaseId,
-            installId: installId,
-            at: e.at,
-          ),
-        _ => null,
-      };
+    'staged' => PatchDownloaded(patchNumber: e.patchNumber, releaseId: e.releaseId, installId: installId, at: e.at),
+    'activated' => PatchActivated(patchNumber: e.patchNumber, releaseId: e.releaseId, installId: installId, at: e.at),
+    'dropped' => PatchRolledBack(
+      patchNumber: e.patchNumber,
+      reason: e.detail,
+      releaseId: e.releaseId,
+      installId: installId,
+      at: e.at,
+    ),
+    _ => null,
+  };
 
   Future<void> _emit(OpenPushEvent event) async {
     try {
