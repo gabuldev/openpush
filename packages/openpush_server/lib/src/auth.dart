@@ -90,9 +90,9 @@ class JwtDownloadAuth implements DownloadAuth {
     if (token == null) return unauthorized('missing bearer token');
     final Map<String, dynamic> header;
     try {
-      header = jsonDecode(
-        utf8.decode(base64Url.decode(base64Url.normalize(token.split('.').first))),
-      ) as Map<String, dynamic>;
+      header =
+          jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(token.split('.').first))))
+              as Map<String, dynamic>;
     } catch (_) {
       return unauthorized('malformed token');
     }

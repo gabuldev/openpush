@@ -35,13 +35,14 @@ void main() {
   });
   tearDown(() => dir.deleteSync(recursive: true));
 
-  Handler serverWith(DownloadAuth auth, {Set<String> apps = const {}}) => OpenPushServer(
-    store: DiskStore(dir.path),
-    uploadToken: uploadToken,
-    downloadAuth: auth,
-    events: sink,
-    allowedApps: apps,
-  ).handler;
+  Handler serverWith(DownloadAuth auth, {Set<String> apps = const {}}) =>
+      OpenPushServer(
+        store: DiskStore(dir.path),
+        uploadToken: uploadToken,
+        downloadAuth: auth,
+        events: sink,
+        allowedApps: apps,
+      ).handler;
 
   Future<Response> send(Handler h, String method, String path, {Object? body, Map<String, String>? headers}) async =>
       await h(Request(method, Uri.parse('http://localhost$path'), body: body, headers: headers));
@@ -327,11 +328,8 @@ void main() {
       endpoint: Uri.parse('http://minio:9000'),
       credentials: const S3Credentials(accessKeyId: 'id', secretAccessKey: 'secret'),
     );
-    final h = OpenPushServer(
-      store: S3Store(s3),
-      uploadToken: uploadToken,
-      downloadAuth: const NoDownloadAuth(),
-    ).handler;
+    final h =
+        OpenPushServer(store: S3Store(s3), uploadToken: uploadToken, downloadAuth: const NoDownloadAuth()).handler;
     final response = await send(h, 'GET', '$releasePath/patches/1/arm64-v8a/libapp.so.gz');
     expect(response.statusCode, 302);
     final location = Uri.parse(response.headers['location']!);
@@ -365,8 +363,8 @@ void main() {
 (ECPrivateKey, Map<String, dynamic>) _ecKey(String kid) {
   final domain = pc.ECDomainParameters('prime256v1');
   final random = Random.secure();
-  final seed = pc.FortunaRandom()
-    ..seed(pc.KeyParameter(Uint8List.fromList(List.generate(32, (_) => random.nextInt(256)))));
+  final seed =
+      pc.FortunaRandom()..seed(pc.KeyParameter(Uint8List.fromList(List.generate(32, (_) => random.nextInt(256)))));
   final generator = pc.ECKeyGenerator()..init(pc.ParametersWithRandom(pc.ECKeyGeneratorParameters(domain), seed));
   final pair = generator.generateKeyPair();
   final private = ECPrivateKey.raw(pair.privateKey);
